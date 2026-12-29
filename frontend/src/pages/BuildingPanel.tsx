@@ -32,6 +32,9 @@ export default function BuildingPanel() {
         <LinkCard to="consumos" icon="consumption" title="Registrar consumo">
           Monto mensual de cada servicio, dividido entre los departamentos.
         </LinkCard>
+        <LinkCard to="reporte" icon="report" title="Reporte de gastos">
+          Consumos registrados en cada mes, con sus fechas y montos.
+        </LinkCard>
       </ul>
 
       {showingInfo && (

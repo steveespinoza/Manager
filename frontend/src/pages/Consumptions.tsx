@@ -1,15 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import type { Consumption, Service } from '../api'
+import type { Service } from '../api'
 import ConsumptionForm from '../ConsumptionForm'
-import { formatDate, formatMoney, formatPeriod } from '../format'
 import { useLoad } from '../useLoad'
 import { useBuilding } from './BuildingLayout'
 
 export default function Consumptions() {
   const { building } = useBuilding()
   const services = useLoad<Service[]>(`/buildings/${building.id}/services`)
-  const consumptions = useLoad<Consumption[]>(`/buildings/${building.id}/consumptions`)
   const [message, setMessage] = useState('')
   const [saved, setSaved] = useState(0)
 
@@ -37,35 +35,16 @@ export default function Consumptions() {
           onSaved={(text) => {
             setMessage(text)
             setSaved(saved + 1)
-            consumptions.reload()
           }}
         />
       )}
       <p role="status" className={message && 'note success'}>
-        {message}
+        {message && (
+          <>
+            {message} <Link to={`/edificios/${building.id}/reporte`}>Ver el reporte de gastos</Link>
+          </>
+        )}
       </p>
-
-      <h2>Consumos registrados</h2>
-      {consumptions.error && <p className="error">{consumptions.error}</p>}
-      {consumptions.data?.length === 0 && <p>Todavía no hay consumos registrados.</p>}
-      {!!consumptions.data?.length && (
-        <ul className="units">
-          {consumptions.data.map((c) => (
-            <li key={c.id} className="consumption">
-              <div>
-                <strong>{c.service_name}</strong> <span className="badge caps">{formatPeriod(c.month, c.year)}</span>
-                <div>
-                  Del {formatDate(c.issue_date)} al {formatDate(c.due_date)}
-                </div>
-              </div>
-              <div>
-                <strong>{formatMoney(c.amount)}</strong>
-                <div>{formatMoney(c.amount_per_unit)} por departamento</div>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
     </div>
   )
 }

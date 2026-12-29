@@ -167,7 +167,8 @@ Copiar `backend/.env.example` como `backend/.env` y completar:
 | Unidades del edificio: lista, buscador y registro | `/edificios/:id/unidades` | Admin |
 | Información de la unidad y nueva contraseña | `/edificios/:id/unidades/:unitId` | Admin |
 | Servicios del edificio: lista y registro | `/edificios/:id/servicios` | Admin |
-| Registrar consumo: formulario y consumos registrados | `/edificios/:id/consumos` | Admin |
+| Registrar consumo | `/edificios/:id/consumos` | Admin |
+| Reporte de gastos: consumos por mes | `/edificios/:id/reporte` | Admin |
 | Mis departamentos | `/` | Propietario |
 
 Los formularios del admin (edificio, departamento, servicio y nueva contraseña) se abren en ventanas modales, salvo el de consumo, que es la página misma. El resumen de confirmación aparece encima del formulario, que conserva lo escrito.
@@ -208,7 +209,8 @@ Cada criterio de aceptación tiene un lugar donde se resuelve y una forma de com
 | CA-8.1, CA-8.2, CA-8.3, CA-8.4 | Unidades, Información de la unidad | `GET /api/buildings/{id}` | UI |
 | CA-9.1, CA-9.2, CA-9.3, CA-9.4 | Servicios | `GET` y `POST /api/buildings/{id}/services` | API, UI |
 | CA-9.5, CA-10.7 | Todas | Validación del rol | API |
-| CA-10.1 a CA-10.6 | Registrar consumo | `GET` y `POST /api/buildings/{id}/consumptions` | API, UI |
+| CA-10.1 a CA-10.6 | Registrar consumo | `POST /api/buildings/{id}/consumptions` | API, UI |
+| CA-11.1, CA-11.2, CA-11.3 | Reporte de gastos | `GET /api/buildings/{id}/consumptions` | API, UI |
 
 ## Código existente
 

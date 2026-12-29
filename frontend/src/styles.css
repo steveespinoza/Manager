@@ -91,6 +91,14 @@ form h1, form h2, section h2 { margin-top: 0; }
 .units li + li { border-top: 1px solid var(--color-line); }
 .units strong { min-width: 56px; overflow-wrap: anywhere; }
 .units .button { margin-left: auto; }
+.month { margin: 0 0 16px; background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--clay-raised); }
+.month summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; padding: 16px 24px; border-radius: var(--radius-md); list-style: none; cursor: pointer; }
+.month summary::-webkit-details-marker { display: none; } /* Safari */
+.month summary:hover { background: var(--color-page); }
+.month summary span { margin-left: auto; }
+.month h2 { margin: 0; font-size: 1.25rem; }
+.month[open] .icon { transform: rotate(90deg); }
+.month .units { border-top: 1px solid var(--color-line); border-radius: 0; background: none; box-shadow: none; }
 .consumption { flex-wrap: wrap; justify-content: space-between; }
 .badge { display: inline-block; padding: 4px 12px; background: var(--color-accent); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
 dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; align-items: baseline; margin: 16px 0; }

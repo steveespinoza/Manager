@@ -87,6 +87,10 @@ export default function AdminLayout({ account, building, children }: Props) {
                 <Icon name="consumption" />
                 Registrar consumo
               </NavLink>
+              <NavLink to={`/edificios/${building.id}/reporte`}>
+                <Icon name="report" />
+                Reporte de gastos
+              </NavLink>
             </>
           ) : (
             <NavLink to="/" end>
