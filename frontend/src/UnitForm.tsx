@@ -1,114 +1,8 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { api, type BuildingDetail, type Owner } from '../api'
-import ConfirmDialog from '../ConfirmDialog'
-import Field from '../Field'
-import Modal from '../Modal'
-import PasswordDialog from '../PasswordDialog'
-import PaymentInfo from '../PaymentInfo'
-import { useLoad } from '../useLoad'
-
-export default function BuildingPage() {
-  const { id } = useParams()
-  const { data: building, error, reload } = useLoad<BuildingDetail>(`/buildings/${id}`)
-  const [adding, setAdding] = useState(false)
-  const [selected, setSelected] = useState<Owner | null>(null)
-  const [message, setMessage] = useState('')
-
-  if (error) return <p className="error">{error}</p>
-  if (!building) return <p>Cargando…</p>
-
-  return (
-    <>
-      <Link to="/">← Edificios</Link>
-      <h1>{building.name}</h1>
-      <p>
-        {building.address} · {building.units_created} de {building.num_units} departamentos
-      </p>
-
-      <section>
-        <h2>Instrucciones de pago</h2>
-        <PaymentInfo building={building} />
-      </section>
-
-      <p role="status" className={message && 'note'}>
-        {message}
-      </p>
-
-      {building.units.length > 0 && (
-        <div className="scroll">
-          <table>
-            <thead>
-              <tr>
-                <th>Unidad</th>
-                <th>Propietario</th>
-                <th>Correo</th>
-                <th>Celular</th>
-                <th>Acceso</th>
-              </tr>
-            </thead>
-            <tbody>
-              {building.units.map((unit) => (
-                <tr key={unit.id}>
-                  <td>{unit.number}</td>
-                  <td>{unit.owner.full_name}</td>
-                  <td>{unit.owner.email}</td>
-                  <td>{unit.owner.phone}</td>
-                  <td>
-                    <button
-                      className="secondary"
-                      onClick={() => {
-                        setMessage('')
-                        setSelected(unit.owner)
-                      }}
-                    >
-                      Nueva contraseña
-                    </button>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
-
-      {selected && (
-        <PasswordDialog
-          owner={selected}
-          onClose={() => setSelected(null)}
-          onSaved={() => {
-            setMessage(`Se cambió la contraseña de ${selected.full_name}.`)
-            setSelected(null)
-          }}
-        />
-      )}
-
-      {building.units_created < building.num_units ? (
-        <button
-          onClick={() => {
-            setMessage('')
-            setAdding(true)
-          }}
-        >
-          Agregar departamento
-        </button>
-      ) : (
-        <p>Ya se registraron todos los departamentos de este edificio.</p>
-      )}
-
-      {adding && (
-        <UnitForm
-          buildingId={building.id}
-          onClose={() => setAdding(false)}
-          onSaved={() => {
-            setAdding(false)
-            reload()
-          }}
-        />
-      )}
-    </>
-  )
-}
+import { api, type Owner } from './api'
+import ConfirmDialog from './ConfirmDialog'
+import Field from './Field'
+import Modal from './Modal'
 
 type NewUnit = {
   number: string
@@ -122,7 +16,7 @@ const findOwner = (email: string) => api<Owner | null>(`/owners/lookup?email=${e
 
 type UnitFormProps = { buildingId: number; onSaved: () => void; onClose: () => void }
 
-function UnitForm({ buildingId, onSaved, onClose }: UnitFormProps) {
+export default function UnitForm({ buildingId, onSaved, onClose }: UnitFormProps) {
   const [email, setEmail] = useState('')
   const [existing, setExisting] = useState<Owner | null>(null)
   const [error, setError] = useState('')

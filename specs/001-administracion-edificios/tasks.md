@@ -82,4 +82,15 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
     - La base real quedó migrada, solo con la cuenta del admin.
   - Observación: si vence la sesión de un propietario, su pantalla sigue visible hasta que la recarga, porque no vuelve a consultar la API. No recibe datos nuevos. Corregido después: la pantalla vuelve al login al vencer la sesión.
 
+## E. Panel del edificio
+
+- [x] **T13. Barra lateral y Panel de Control** (CA-7.1, CA-7.2, CA-7.3, CA-3.2) · depende de T12
+  - Barra lateral del admin, con las opciones del edificio solo al entrar en uno. El Panel de Control muestra los datos del edificio y la opción Unidades.
+  - Listo cuando: se comprueban sus criterios en el navegador, también en ancho de celular.
+  - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
+- [x] **T14. Unidades con buscador e información** (CA-8.1, CA-8.2, CA-8.3, CA-8.4) · depende de T13
+  - Mover a Unidades la lista y el registro de departamentos. Agregar el buscador (DT-6) y la página "Info", desde la que se asigna la nueva contraseña.
+  - Listo cuando: se comprueban sus criterios en el navegador, y el registro y el cambio de contraseña siguen funcionando.
+  - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
+
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.

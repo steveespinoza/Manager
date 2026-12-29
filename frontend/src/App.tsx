@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import AdminLayout from './AdminLayout'
 import { api, SESSION_EXPIRED, type User } from './api'
-import BuildingPage from './pages/BuildingPage'
+import BuildingLayout from './pages/BuildingLayout'
+import BuildingPanel from './pages/BuildingPanel'
 import Buildings from './pages/Buildings'
 import Login from './pages/Login'
 import MyUnits from './pages/MyUnits'
+import UnitPage from './pages/UnitPage'
+import Units from './pages/Units'
 
 export default function App() {
   const [user, setUser] = useState<User | null>()
@@ -57,19 +61,31 @@ export default function App() {
           </button>
         </span>
       </header>
-      <main>
+      {user.role === 'admin' ? (
         <Routes>
-          {user.role === 'admin' ? (
-            <>
-              <Route path="/" element={<Buildings />} />
-              <Route path="/edificios/:id" element={<BuildingPage />} />
-            </>
-          ) : (
-            <Route path="/" element={<MyUnits />} />
-          )}
+          <Route
+            path="/"
+            element={
+              <AdminLayout>
+                <Buildings />
+              </AdminLayout>
+            }
+          />
+          <Route path="/edificios/:id" element={<BuildingLayout />}>
+            <Route index element={<BuildingPanel />} />
+            <Route path="unidades" element={<Units />} />
+            <Route path="unidades/:unitId" element={<UnitPage />} />
+          </Route>
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </main>
+      ) : (
+        <main>
+          <Routes>
+            <Route path="/" element={<MyUnits />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </main>
+      )}
     </>
   )
 }
