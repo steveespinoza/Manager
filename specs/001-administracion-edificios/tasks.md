@@ -93,4 +93,19 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
   - Listo cuando: se comprueban sus criterios en el navegador, y el registro y el cambio de contraseña siguen funcionando.
   - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
 
+## F. Diseño
+
+- [x] **T15. Aplicar el diseño «Claymorphism»** (DT-7) · depende de T14
+  - Llevar todas las pantallas a la especificación de la skill `diseno-visual`, sin cambiar lo que hacen.
+  - Listo cuando: todas las pantallas usan los tokens, se leen bien y funcionan en ancho de celular y con teclado.
+  - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
+- [x] **T16. Pantallas del admin en forma de panel** (CA-3.1, CA-7.1, CA-7.2, CA-7.3) · depende de T15
+  - Barra lateral de alto completo con la cuenta, el edificio y "Salir"; título con la fecha y la acción principal; edificios y opciones en tarjetas con ícono. Solo con las funciones que ya existen.
+  - Listo cuando: se comprueban sus criterios en el navegador, también en ancho de celular y con teclado.
+  - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
+- [x] **T17. Menú del admin en celular** (CA-7.1, CA-7.3) · depende de T16
+  - En ancho de celular la barra lateral se oculta. Un botón de hamburguesa la abre a pantalla completa, y se cierra con "X", con Escape o al elegir una opción.
+  - Listo cuando: se comprueba en el navegador en ancho de celular y con teclado, y en escritorio la barra sigue siempre visible.
+  - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
+
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.

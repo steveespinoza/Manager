@@ -1,0 +1,18 @@
+const PATHS = {
+  building: 'M5 21V3h14v18M3 21h18M9 7h1M14 7h1M9 11h1M14 11h1M10 21v-5h4v5',
+  panel: 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z',
+  unit: 'M3 11l9-8 9 8M5 9.5V21h14V9.5M10 21v-6h4v6',
+  exit: 'M14 4H5v16h9M10 12h11M17 8l4 4-4 4',
+  next: 'M9 5l7 7-7 7',
+  menu: 'M4 6h16M4 12h16M4 18h16',
+  close: 'M6 6l12 12M18 6L6 18',
+}
+
+// Decorativo: el texto que lo acompaña es el que explica la opción.
+export default function Icon({ name }: { name: keyof typeof PATHS }) {
+  return (
+    <svg className="icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d={PATHS[name]} />
+    </svg>
+  )
+}

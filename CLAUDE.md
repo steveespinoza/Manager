@@ -14,7 +14,7 @@ El código se deriva de documentos aprobados, en este orden de prioridad:
 
 Si un pedido no está en la especificación o la contradice, propón primero el cambio en `spec.md`.
 
-Skills del proyecto: `buenas-practicas` al tocar código, `escribir-tests` al probar y `escribir-pr` para ramas, commits y PR.
+Skills del proyecto: `buenas-practicas` al tocar código, `diseno-visual` al cambiar la interfaz, `escribir-tests` al probar y `escribir-pr` para ramas, commits y PR.
 
 ## Comandos
 

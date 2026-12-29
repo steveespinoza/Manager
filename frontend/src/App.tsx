@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import AdminLayout from './AdminLayout'
 import { api, SESSION_EXPIRED, type User } from './api'
+import Icon from './Icon'
 import BuildingLayout from './pages/BuildingLayout'
 import BuildingPanel from './pages/BuildingPanel'
 import Buildings from './pages/Buildings'
@@ -50,42 +51,46 @@ export default function App() {
     setUser(null)
   }
 
+  if (user.role === 'admin') {
+    const account = { user, onLogout: logout }
+    return (
+      <Routes>
+        <Route
+          path="/"
+          element={
+            <AdminLayout account={account}>
+              <Buildings />
+            </AdminLayout>
+          }
+        />
+        <Route path="/edificios/:id" element={<BuildingLayout account={account} />}>
+          <Route index element={<BuildingPanel />} />
+          <Route path="unidades" element={<Units />} />
+          <Route path="unidades/:unitId" element={<UnitPage />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    )
+  }
+
   return (
     <>
       <header>
-        <Link to="/">Administración de Edificios</Link>
+        <Link to="/">MANAGER</Link>
         <span>
           {user.full_name}
           <button className="secondary" onClick={logout}>
+            <Icon name="exit" />
             Salir
           </button>
         </span>
       </header>
-      {user.role === 'admin' ? (
+      <main>
         <Routes>
-          <Route
-            path="/"
-            element={
-              <AdminLayout>
-                <Buildings />
-              </AdminLayout>
-            }
-          />
-          <Route path="/edificios/:id" element={<BuildingLayout />}>
-            <Route index element={<BuildingPanel />} />
-            <Route path="unidades" element={<Units />} />
-            <Route path="unidades/:unitId" element={<UnitPage />} />
-          </Route>
+          <Route path="/" element={<MyUnits />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      ) : (
-        <main>
-          <Routes>
-            <Route path="/" element={<MyUnits />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </main>
-      )}
+      </main>
     </>
   )
 }

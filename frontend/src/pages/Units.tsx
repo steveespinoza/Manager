@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import Field from '../Field'
+import PageHeader from '../PageHeader'
 import UnitForm from '../UnitForm'
 import { useBuilding } from './BuildingLayout'
 
@@ -26,12 +27,11 @@ export default function Units() {
 
   return (
     <>
-      <div className="heading">
-        <h1>Unidades</h1>
+      <PageHeader title="Unidades">
         {building.units_created < building.num_units && (
-          <button onClick={() => setAdding(true)}>Agregar departamento</button>
+          <button onClick={() => setAdding(true)}>+ Agregar departamento</button>
         )}
-      </div>
+      </PageHeader>
       <p>
         {building.units_created} de {building.num_units} departamentos registrados
       </p>

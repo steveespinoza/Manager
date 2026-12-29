@@ -9,6 +9,7 @@ Define **cómo** se construye lo aprobado en la [especificación 001](specs/001-
 | Parte | Tecnología |
 |---|---|
 | Frontend | React, TypeScript, Vite, React Router |
+| Diseño | «Claymorphism» (skill `diseno-visual`), CSS propio y fuentes de Fontsource |
 | Backend | FastAPI (Python), Pydantic |
 | Acceso a datos | SQLAlchemy 2 con psycopg 3 |
 | Migraciones | Alembic |
@@ -159,6 +160,7 @@ Los formularios del admin (edificio, departamento y nueva contraseña) se abren 
 | **DT-4** | El máximo de departamentos se comprueba bloqueando la fila del edificio | Evita que dos registros simultáneos lo superen |
 | **DT-5** | La unidad única por edificio y el correo único se garantizan también en la base de datos | Protege los datos aunque falle una validación |
 | **DT-6** | El buscador de unidades filtra en el navegador | Un edificio tiene como máximo 30 unidades y el detalle ya las trae todas |
+| **DT-7** | Las fuentes se sirven desde el propio frontend, no desde Google | No se envía la IP de los usuarios a un tercero ni se depende de él |
 
 ## Trazabilidad
 
