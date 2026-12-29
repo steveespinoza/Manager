@@ -58,7 +58,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 - [x] **T07. Resumen al registrar un edificio** (CA-2.4) · depende de T01
   - Reemplazar la confirmación del navegador por un resumen con todos los datos, reutilizable en T08.
   - Listo cuando: solo se registra al confirmar, y al volver se conserva lo escrito.
-- [ ] **T08. Resumen al registrar un departamento** (CA-4.7) · depende de T07
+- [x] **T08. Resumen al registrar un departamento** (CA-4.7) · depende de T07
   - Buscar al propietario por su correo antes de mostrar el resumen. Si la búsqueda falla, avisar y no continuar.
   - Listo cuando: el resumen indica si el propietario es nuevo o existente, muestra su nombre y nunca la contraseña.
 - [ ] **T09. Mostrar todos los datos del edificio** (CA-3.2) · depende de T01
