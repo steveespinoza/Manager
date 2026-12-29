@@ -23,4 +23,9 @@ dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
 dt { font-weight: 600; }
 dd { margin: 0; overflow-wrap: anywhere; }
 .error { color: #b91c1c; }
+dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 8px; padding: 20px; color: inherit; }
+dialog::backdrop { background: rgb(15 23 42 / .5); }
+dialog h2 { margin-top: 0; }
+dialog dl > div { display: contents; }
+.actions { display: flex; justify-content: flex-end; gap: 8px; }
 .note { background: #eef6ff; padding: 10px; border-radius: 6px; }

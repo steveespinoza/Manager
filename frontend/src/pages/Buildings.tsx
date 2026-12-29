@@ -1,29 +1,51 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Building } from '../api'
+import ConfirmDialog from '../ConfirmDialog'
 import Field from '../Field'
 import { useLoad } from '../useLoad'
+
+const LABELS = {
+  name: 'Nombre',
+  address: 'Dirección',
+  num_units: 'N° de departamentos',
+  bank: 'Banco',
+  account_number: 'N° de cuenta',
+  cci: 'CCI',
+  account_holder: 'Titular / Razón social',
+  contact_email: 'Correo de contacto',
+}
+type BuildingForm = Record<keyof typeof LABELS, string>
+const NAMES = Object.keys(LABELS) as (keyof typeof LABELS)[]
 
 export default function Buildings() {
   const { data: buildings, error, reload } = useLoad<Building[]>('/buildings')
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
+  const [pending, setPending] = useState<BuildingForm | null>(null)
+  const form = useRef<HTMLFormElement>(null)
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = Object.fromEntries(new FormData(form))
-    if (!window.confirm(`¿Registrar «${data.name}»? Por ahora no se podrá editar ni eliminar.`)) return
+    const input = new FormData(event.currentTarget)
+    const data = Object.fromEntries(NAMES.map((name) => [name, String(input.get(name)).trim()])) as BuildingForm
+    // El navegador acepta un campo obligatorio que solo tiene espacios.
+    const empty = NAMES.find((name) => !data[name])
+    setFormError(empty ? `Completa el campo «${LABELS[empty]}»` : '')
+    if (!empty) setPending(data)
+  }
+
+  async function save(data: BuildingForm) {
     setSaving(true)
     try {
       await api('/buildings', { ...data, num_units: Number(data.num_units) })
-      form.reset()
-      setFormError('')
+      form.current?.reset()
       reload()
     } catch (e) {
       setFormError((e as Error).message)
     } finally {
       setSaving(false)
+      setPending(null)
     }
   }
 
@@ -44,7 +66,7 @@ export default function Buildings() {
         ))}
       </ul>
 
-      <form onSubmit={submit}>
+      <form ref={form} onSubmit={review}>
         <h2>Registrar edificio</h2>
         <fieldset>
           <legend>Datos generales</legend>
@@ -61,8 +83,18 @@ export default function Buildings() {
           <Field label="Correo de contacto" name="contact_email" type="email" />
         </fieldset>
         {formError && <p className="error">{formError}</p>}
-        <button disabled={saving}>Registrar edificio</button>
+        <button>Registrar edificio</button>
       </form>
+
+      {pending && (
+        <ConfirmDialog
+          title="¿Registrar este edificio?"
+          items={NAMES.map((name) => [LABELS[name], pending[name]])}
+          saving={saving}
+          onConfirm={() => save(pending)}
+          onBack={() => setPending(null)}
+        />
+      )}
     </>
   )
 }
