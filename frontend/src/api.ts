@@ -20,6 +20,8 @@ export type OwnerBuilding = Omit<Building, 'id' | 'num_units' | 'units_created'>
   units: { id: number; number: string }[]
 }
 
+export const SESSION_EXPIRED = 'session-expired'
+
 export async function api<T>(path: string, body?: unknown, method = body ? 'POST' : 'GET'): Promise<T> {
   const response = await fetch(`/api${path}`, {
     method,
@@ -27,6 +29,8 @@ export async function api<T>(path: string, body?: unknown, method = body ? 'POST
     body: body ? JSON.stringify(body) : undefined,
   })
   if (!response.ok) {
+    // En el login, 401 significa correo o contraseña incorrectos, no una sesión vencida.
+    if (response.status === 401 && path !== '/auth/login') window.dispatchEvent(new Event(SESSION_EXPIRED))
     const detail = (await response.json().catch(() => null))?.detail
     // FastAPI devuelve una lista cuando falla la validación de los campos.
     throw new Error(typeof detail === 'string' ? detail : 'Revisa los datos ingresados')

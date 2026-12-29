@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import { api, type User } from './api'
+import { api, SESSION_EXPIRED, type User } from './api'
 import BuildingPage from './pages/BuildingPage'
 import Buildings from './pages/Buildings'
 import Login from './pages/Login'
@@ -9,6 +9,12 @@ import MyUnits from './pages/MyUnits'
 export default function App() {
   const [user, setUser] = useState<User | null>()
   const navigate = useNavigate()
+
+  useEffect(() => {
+    const showLogin = () => setUser(null)
+    window.addEventListener(SESSION_EXPIRED, showLogin)
+    return () => window.removeEventListener(SESSION_EXPIRED, showLogin)
+  }, [])
 
   useEffect(() => {
     api<User>('/auth/me').then(setUser).catch(() => setUser(null))
