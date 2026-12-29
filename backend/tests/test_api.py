@@ -1,6 +1,8 @@
 import os
+import time
 from pathlib import Path
 
+import jwt
 import pytest
 from alembic import command
 from alembic.config import Config
@@ -64,17 +66,20 @@ def new_building(client, **changes):
 
 
 def test_requires_session_and_right_password(client):
+    """CA-1.2, CA-1.3"""
     assert client.get("/api/buildings").status_code == 401
     assert login(client, "admin@example.com", "mala").status_code == 401
 
 
 def test_building_fields_are_required_and_limited(client):
+    """CA-2.2, CA-2.3"""
     as_admin(client)
     for changes in ({"num_units": 31}, {"num_units": 0}, {"address": "   "}, {"contact_email": "x"}):
         assert client.post("/api/buildings", json={**BUILDING, **changes}).status_code == 422
 
 
 def test_unit_rules(client):
+    """CA-4.1, CA-4.3, CA-4.4, CA-4.5"""
     as_admin(client)
     url = f"/api/buildings/{new_building(client)}/units"
     assert client.post(url, json={**OWNER, "owner_phone": None}).status_code == 422
@@ -87,6 +92,7 @@ def test_unit_rules(client):
 
 
 def test_owner_sees_only_own_units_across_buildings(client):
+    """CA-1.4, CA-5.1, CA-5.3"""
     as_admin(client)
     first = new_building(client)
     second = new_building(client, name="Torre Sol")
@@ -203,3 +209,136 @@ def test_only_admin_sets_passwords_and_only_for_owners(client):
     client.cookies.clear()
     assert client.put(url, json=body).status_code == 401
     assert login(client, "ana@example.com", "propietario-123").status_code == 200
+
+
+def test_login_returns_the_role_and_hides_which_field_failed(client):
+    """CA-1.1, CA-1.2"""
+    as_admin(client)
+    client.post(f"/api/buildings/{new_building(client)}/units", json=OWNER)
+
+    assert login(client, "admin@example.com", "admin-prueba-123").json()["role"] == "admin"
+    assert login(client, "ANA@example.com", "propietario-123").json()["role"] == "propietario"
+    assert client.get("/api/auth/me").json()["email"] == "ana@example.com"
+
+    wrong_password = login(client, "ana@example.com", "incorrecta")
+    unknown_email = login(client, "nadie@example.com", "propietario-123")
+    assert wrong_password.status_code == unknown_email.status_code == 401
+    assert wrong_password.json() == unknown_email.json()
+
+
+def test_session_expires_after_eight_hours(client):
+    """CA-1.5"""
+    as_admin(client)
+    secret = os.environ["SECRET_KEY"]
+    payload = jwt.decode(client.cookies["session"], secret, ["HS256"])
+    assert payload["exp"] - time.time() == pytest.approx(8 * 3600, abs=60)
+
+    def status(expires):
+        client.cookies.clear()
+        client.cookies.set("session", jwt.encode({**payload, "exp": expires}, secret, "HS256"))
+        return client.get("/api/auth/me").status_code
+
+    assert status(int(time.time()) + 60) == 200
+    assert status(int(time.time()) - 60) == 401
+
+
+def test_every_building_field_is_required(client):
+    """CA-2.2"""
+    as_admin(client)
+    for field in BUILDING:
+        missing = {k: v for k, v in BUILDING.items() if k != field}
+        assert client.post("/api/buildings", json=missing).status_code == 422, field
+    assert client.get("/api/buildings").json() == []
+
+
+def test_building_limits_and_list(client):
+    """CA-2.1, CA-2.3, CA-3.1"""
+    as_admin(client)
+    small = new_building(client, name="Torre Sol", num_units=1)
+    new_building(client, name="Edificio Mar", num_units=30)
+    client.post(f"/api/buildings/{small}/units", json=OWNER)
+
+    data = client.get("/api/buildings").json()
+    assert [(b["name"], b["units_created"], b["num_units"]) for b in data] == [
+        ("Edificio Mar", 0, 30),
+        ("Torre Sol", 1, 1),
+    ]
+
+
+def test_building_detail_shows_its_data_and_owners(client):
+    """CA-3.2, CA-4.1"""
+    as_admin(client)
+    building = new_building(client)
+    client.post(f"/api/buildings/{building}/units", json=OWNER)
+
+    data = client.get(f"/api/buildings/{building}").json()
+    assert {k: data[k] for k in BUILDING} == BUILDING
+    [unit] = data["units"]
+    assert unit["number"] == "101"
+    assert unit["owner"] == {
+        "id": unit["owner"]["id"],
+        "full_name": "Ana Pérez",
+        "email": "ana@example.com",
+        "phone": "999888777",
+    }
+    assert client.get("/api/buildings/9999").status_code == 404
+
+
+def test_existing_owner_keeps_their_data(client):
+    """CA-4.2"""
+    as_admin(client)
+    building = new_building(client)
+    url = f"/api/buildings/{building}/units"
+    client.post(url, json=OWNER)
+    other = {
+        "number": "102",
+        "owner_email": "ANA@example.com",
+        "owner_name": "Otro Nombre",
+        "owner_password": "otra-clave-456",
+        "owner_phone": "111",
+    }
+    assert client.post(url, json=other).status_code == 201
+
+    first, second = client.get(f"/api/buildings/{building}").json()["units"]
+    assert first["owner"] == second["owner"]
+    assert second["owner"]["full_name"] == "Ana Pérez"
+    assert second["owner"]["phone"] == "999888777"
+    assert login(client, "ana@example.com", "otra-clave-456").status_code == 401
+    assert login(client, "ana@example.com", "propietario-123").status_code == 200
+
+
+def test_unit_number_repeats_only_across_buildings(client):
+    """CA-4.3"""
+    as_admin(client)
+    first = new_building(client)
+    second = new_building(client, name="Torre Sol")
+
+    assert client.post(f"/api/buildings/{first}/units", json={**OWNER, "number": "A1"}).status_code == 201
+    assert client.post(f"/api/buildings/{first}/units", json={**OWNER, "number": "a1"}).status_code == 409
+    assert client.post(f"/api/buildings/{second}/units", json={**OWNER, "number": "A1"}).status_code == 201
+    assert client.get(f"/api/buildings/{first}").json()["units_created"] == 1
+
+
+def test_new_owner_password_has_eight_characters_or_more(client):
+    """CA-4.6"""
+    as_admin(client)
+    building = new_building(client)
+    url = f"/api/buildings/{building}/units"
+
+    assert client.post(url, json={**OWNER, "owner_password": "1234567"}).status_code == 422
+    assert client.get(f"/api/buildings/{building}").json()["units"] == []
+    assert login(client, "ana@example.com", "1234567").status_code == 401
+
+    as_admin(client)
+    assert client.post(url, json={**OWNER, "owner_password": "12345678"}).status_code == 201
+
+
+def test_owner_sees_payment_instructions(client):
+    """CA-5.2"""
+    as_admin(client)
+    client.post(f"/api/buildings/{new_building(client)}/units", json=OWNER)
+    login(client, "ana@example.com", "propietario-123")
+
+    [building] = client.get("/api/my/buildings").json()
+    expected = {k: v for k, v in BUILDING.items() if k != "num_units"}
+    assert {k: building[k] for k in expected} == expected
