@@ -63,7 +63,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
   - Listo cuando: el resumen indica si el propietario es nuevo o existente, muestra su nombre y nunca la contraseña.
 - [x] **T09. Mostrar todos los datos del edificio** (CA-3.2) · depende de T01
   - Listo cuando: el detalle muestra también banco, cuenta, CCI, titular y correo de contacto.
-- [ ] **T10. Pantalla para asignar una nueva contraseña** (CA-6.1, CA-6.2) · depende de T04
+- [x] **T10. Pantalla para asignar una nueva contraseña** (CA-6.1, CA-6.2) · depende de T04
   - Agregar la acción junto a cada propietario en el detalle del edificio.
   - Listo cuando: el admin la cambia tras confirmar, y ve un mensaje de éxito o de error.
 
