@@ -47,6 +47,7 @@ erDiagram
     users ||--o{ units : "es propietario de"
     buildings ||--o{ units : contiene
     buildings ||--o{ services : tiene
+    services ||--o{ consumptions : genera
 
     users {
         int id PK
@@ -79,6 +80,15 @@ erDiagram
         int building_id FK
         string name "único por edificio"
     }
+    consumptions {
+        int id PK
+        int service_id FK
+        decimal amount "en soles"
+        int year "2026 a 2029"
+        int month "único por servicio y año"
+        date issue_date
+        date due_date
+    }
 ```
 
 ## Reglas de negocio
@@ -87,12 +97,13 @@ erDiagram
 - Todos los campos son obligatorios.
 - Cada edificio admite entre 1 y 30 departamentos, y no se pueden crear más de los indicados.
 - El número de unidad no se repite dentro de un edificio (sin distinguir mayúsculas).
-- El nombre de un servicio no se repite dentro de un edificio (sin distinguir mayúsculas). Todavía no tiene monto.
+- El nombre de un servicio no se repite dentro de un edificio (sin distinguir mayúsculas).
+- Un servicio tiene como máximo un consumo por mes. Su monto se divide entre el total de departamentos del edificio y se redondea a céntimos.
 - Todo departamento tiene un propietario.
 - Un propietario puede tener varios departamentos, en el mismo o en distintos edificios.
 - Si el correo del propietario ya existe, se reutiliza esa cuenta y no se piden sus otros datos.
 - Los datos de pago son solo informativos. El correo del edificio es el de contacto.
-- Antes de registrar un edificio, un departamento o un servicio se muestra un resumen para confirmar.
+- Antes de registrar un edificio, un departamento, un servicio o un consumo se muestra un resumen para confirmar.
 - El admin puede asignar una nueva contraseña a un propietario. Fuera de eso, por ahora no se puede editar ni eliminar.
 
 ## Fuera de alcance
@@ -119,6 +130,7 @@ Pagos, envío de correos, registro público, recuperación de contraseña por el
 | GET | `/api/owners/lookup?email=` | Admin |
 | POST | `/api/buildings/{id}/units` | Admin |
 | GET, POST | `/api/buildings/{id}/services` | Admin |
+| GET, POST | `/api/buildings/{id}/consumptions` | Admin |
 | PUT | `/api/owners/{id}/password` | Admin |
 | GET | `/api/my/buildings` | Propietario |
 
@@ -155,9 +167,10 @@ Copiar `backend/.env.example` como `backend/.env` y completar:
 | Unidades del edificio: lista, buscador y registro | `/edificios/:id/unidades` | Admin |
 | Información de la unidad y nueva contraseña | `/edificios/:id/unidades/:unitId` | Admin |
 | Servicios del edificio: lista y registro | `/edificios/:id/servicios` | Admin |
+| Registrar consumo: formulario y consumos registrados | `/edificios/:id/consumos` | Admin |
 | Mis departamentos | `/` | Propietario |
 
-Los formularios del admin (edificio, departamento, servicio y nueva contraseña) se abren en ventanas modales. El resumen de confirmación aparece encima del formulario, que conserva lo escrito.
+Los formularios del admin (edificio, departamento, servicio y nueva contraseña) se abren en ventanas modales, salvo el de consumo, que es la página misma. El resumen de confirmación aparece encima del formulario, que conserva lo escrito.
 
 ## Decisiones técnicas
 
@@ -170,6 +183,7 @@ Los formularios del admin (edificio, departamento, servicio y nueva contraseña)
 | **DT-5** | La unidad y el servicio únicos por edificio, y el correo único, se garantizan también en la base de datos | Protege los datos aunque falle una validación |
 | **DT-6** | El buscador de unidades filtra en el navegador | Un edificio tiene como máximo 30 unidades y el detalle ya las trae todas |
 | **DT-7** | Las fuentes se sirven desde el propio frontend, no desde Google | No se envía la IP de los usuarios a un tercero ni se depende de él |
+| **DT-8** | Los montos se guardan como decimal exacto y la API calcula la parte de cada departamento al consultar | Evita errores de redondeo; el total de departamentos de un edificio no cambia |
 
 ## Trazabilidad
 
@@ -193,7 +207,8 @@ Cada criterio de aceptación tiene un lugar donde se resuelve y una forma de com
 | CA-7.1, CA-7.2, CA-7.3 | Barra lateral, Panel de Control | `GET /api/buildings/{id}` | UI |
 | CA-8.1, CA-8.2, CA-8.3, CA-8.4 | Unidades, Información de la unidad | `GET /api/buildings/{id}` | UI |
 | CA-9.1, CA-9.2, CA-9.3, CA-9.4 | Servicios | `GET` y `POST /api/buildings/{id}/services` | API, UI |
-| CA-9.5 | Todas | Validación del rol | API |
+| CA-9.5, CA-10.7 | Todas | Validación del rol | API |
+| CA-10.1 a CA-10.6 | Registrar consumo | `GET` y `POST /api/buildings/{id}/consumptions` | API, UI |
 
 ## Código existente
 

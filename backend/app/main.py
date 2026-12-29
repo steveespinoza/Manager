@@ -1,16 +1,17 @@
 import time
 from contextlib import asynccontextmanager
+from decimal import ROUND_HALF_UP, Decimal
 
 from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from pydantic import EmailStr
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session, selectinload
+from sqlalchemy.orm import Session, contains_eager, selectinload
 
 from . import schemas
 from .config import get_settings
 from .database import get_db, get_engine
-from .models import ADMIN, OWNER, Building, Service, Unit, User
+from .models import ADMIN, OWNER, Building, Consumption, Service, Unit, User
 from .security import (
     COOKIE,
     DUMMY_HASH,
@@ -212,6 +213,63 @@ def create_service(building_id: int, data: schemas.ServiceIn, db: Session = Depe
         db.rollback()
         raise HTTPException(409, f"El servicio «{data.name}» ya existe en este edificio")
     return service
+
+
+def consumption_data(consumption: Consumption, building: Building) -> dict:
+    # Se divide entre todos los departamentos del edificio, aunque falte registrar alguno (D-6).
+    per_unit = (consumption.amount / building.num_units).quantize(Decimal("0.01"), ROUND_HALF_UP)
+    return {
+        "id": consumption.id,
+        "service_name": consumption.service.name,
+        "amount": consumption.amount,
+        "amount_per_unit": per_unit,
+        "month": consumption.month,
+        "year": consumption.year,
+        "issue_date": consumption.issue_date,
+        "due_date": consumption.due_date,
+    }
+
+
+@app.get(
+    "/api/buildings/{building_id}/consumptions",
+    response_model=list[schemas.ConsumptionOut],
+    dependencies=[Depends(require_admin)],
+)
+def list_consumptions(building_id: int, db: Session = Depends(get_db)):
+    building = db.get(Building, building_id)
+    if building is None:
+        raise HTTPException(404, "Edificio no encontrado")
+    query = (
+        select(Consumption)
+        .join(Consumption.service)
+        .options(contains_eager(Consumption.service))
+        .where(Service.building_id == building_id)
+        .order_by(Consumption.year.desc(), Consumption.month.desc(), func.lower(Service.name))
+    )
+    return [consumption_data(c, building) for c in db.scalars(query)]
+
+
+@app.post(
+    "/api/buildings/{building_id}/consumptions",
+    response_model=schemas.ConsumptionOut,
+    status_code=201,
+    dependencies=[Depends(require_admin)],
+)
+def create_consumption(building_id: int, data: schemas.ConsumptionIn, db: Session = Depends(get_db)):
+    building = db.get(Building, building_id)
+    if building is None:
+        raise HTTPException(404, "Edificio no encontrado")
+    service = db.get(Service, data.service_id)
+    if service is None or service.building_id != building_id:
+        raise HTTPException(404, "Servicio no encontrado en este edificio")
+    consumption = Consumption(**data.model_dump())
+    db.add(consumption)
+    try:
+        db.commit()
+    except IntegrityError:  # uq_consumption_period
+        db.rollback()
+        raise HTTPException(409, "Ese servicio ya tiene un consumo registrado en ese mes y año")
+    return consumption_data(consumption, building)
 
 
 # --- Propietario ---
