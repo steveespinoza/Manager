@@ -1,0 +1,59 @@
+import { useEffect, useState } from 'react'
+import { Link, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
+import { api, type User } from './api'
+import BuildingPage from './pages/BuildingPage'
+import Buildings from './pages/Buildings'
+import Login from './pages/Login'
+import MyUnits from './pages/MyUnits'
+
+export default function App() {
+  const [user, setUser] = useState<User | null>()
+  const navigate = useNavigate()
+
+  useEffect(() => {
+    api<User>('/auth/me').then(setUser).catch(() => setUser(null))
+  }, [])
+
+  if (user === undefined) return <main>Cargando…</main>
+  if (!user)
+    return (
+      <Login
+        onLogin={(u) => {
+          setUser(u)
+          navigate('/')
+        }}
+      />
+    )
+
+  async function logout() {
+    await api('/auth/logout', undefined, 'POST')
+    setUser(null)
+  }
+
+  return (
+    <>
+      <header>
+        <Link to="/">Administración de Edificios</Link>
+        <span>
+          {user.full_name}
+          <button className="secondary" onClick={logout}>
+            Salir
+          </button>
+        </span>
+      </header>
+      <main>
+        <Routes>
+          {user.role === 'admin' ? (
+            <>
+              <Route path="/" element={<Buildings />} />
+              <Route path="/edificios/:id" element={<BuildingPage />} />
+            </>
+          ) : (
+            <Route path="/" element={<MyUnits />} />
+          )}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </main>
+    </>
+  )
+}
