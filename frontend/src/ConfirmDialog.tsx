@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import Modal from './Modal'
 
 type Props = {
   title: string
@@ -9,19 +9,8 @@ type Props = {
 }
 
 export default function ConfirmDialog({ title, items, saving, onConfirm, onBack }: Props) {
-  const dialog = useRef<HTMLDialogElement>(null)
-  useEffect(() => dialog.current?.showModal(), [])
-
   return (
-    <dialog
-      ref={dialog}
-      aria-labelledby="confirm-title"
-      onCancel={(event) => {
-        event.preventDefault()
-        if (!saving) onBack()
-      }}
-    >
-      <h2 id="confirm-title">{title}</h2>
+    <Modal title={title} busy={saving} onClose={onBack}>
       <dl>
         {items.map(([label, value]) => (
           <div key={label}>
@@ -39,6 +28,6 @@ export default function ConfirmDialog({ title, items, saving, onConfirm, onBack 
           {saving ? 'Guardando…' : 'Confirmar'}
         </button>
       </div>
-    </dialog>
+    </Modal>
   )
 }

@@ -3,12 +3,15 @@ import { Link, useParams } from 'react-router-dom'
 import { api, type BuildingDetail, type Owner } from '../api'
 import ConfirmDialog from '../ConfirmDialog'
 import Field from '../Field'
+import PasswordDialog from '../PasswordDialog'
 import PaymentInfo from '../PaymentInfo'
 import { useLoad } from '../useLoad'
 
 export default function BuildingPage() {
   const { id } = useParams()
   const { data: building, error, reload } = useLoad<BuildingDetail>(`/buildings/${id}`)
+  const [selected, setSelected] = useState<Owner | null>(null)
+  const [message, setMessage] = useState('')
 
   if (error) return <p className="error">{error}</p>
   if (!building) return <p>Cargando…</p>
@@ -26,6 +29,10 @@ export default function BuildingPage() {
         <PaymentInfo building={building} />
       </section>
 
+      <p role="status" className={message && 'note'}>
+        {message}
+      </p>
+
       {building.units.length > 0 && (
         <div className="scroll">
           <table>
@@ -35,6 +42,7 @@ export default function BuildingPage() {
                 <th>Propietario</th>
                 <th>Correo</th>
                 <th>Celular</th>
+                <th>Acceso</th>
               </tr>
             </thead>
             <tbody>
@@ -44,11 +52,33 @@ export default function BuildingPage() {
                   <td>{unit.owner.full_name}</td>
                   <td>{unit.owner.email}</td>
                   <td>{unit.owner.phone}</td>
+                  <td>
+                    <button
+                      className="secondary"
+                      onClick={() => {
+                        setMessage('')
+                        setSelected(unit.owner)
+                      }}
+                    >
+                      Nueva contraseña
+                    </button>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
+      )}
+
+      {selected && (
+        <PasswordDialog
+          owner={selected}
+          onClose={() => setSelected(null)}
+          onSaved={() => {
+            setMessage(`Se cambió la contraseña de ${selected.full_name}.`)
+            setSelected(null)
+          }}
+        />
       )}
 
       {building.units_created < building.num_units ? (
