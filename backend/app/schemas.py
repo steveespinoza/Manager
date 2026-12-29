@@ -80,6 +80,16 @@ class BuildingDetail(BuildingOut):
     units: list[UnitOut]
 
 
+class ServiceIn(BaseModel):
+    name: text(100)
+
+
+class ServiceOut(ServiceIn):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+
+
 class OwnerUnit(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -50,3 +50,15 @@ class Unit(Base):
 
 # Un número de unidad no se repite dentro del mismo edificio (sin distinguir mayúsculas).
 Index("uq_unit_number", Unit.building_id, func.lower(Unit.number), unique=True)
+
+
+class Service(Base):
+    __tablename__ = "services"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    building_id: Mapped[int] = mapped_column(ForeignKey("buildings.id"))
+    name: Mapped[str] = mapped_column(String(100))
+
+
+# Un servicio no se repite dentro del mismo edificio (sin distinguir mayúsculas).
+Index("uq_service_name", Service.building_id, func.lower(Service.name), unique=True)

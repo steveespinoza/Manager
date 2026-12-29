@@ -10,7 +10,7 @@ from sqlalchemy.orm import Session, selectinload
 from . import schemas
 from .config import get_settings
 from .database import get_db, get_engine
-from .models import ADMIN, OWNER, Building, Unit, User
+from .models import ADMIN, OWNER, Building, Service, Unit, User
 from .security import (
     COOKIE,
     DUMMY_HASH,
@@ -182,6 +182,36 @@ def create_unit(building_id: int, data: schemas.UnitIn, db: Session = Depends(ge
         db.rollback()
         raise HTTPException(409, "La unidad o el correo ya fueron registrados. Vuelve a intentarlo")
     return unit
+
+
+@app.get(
+    "/api/buildings/{building_id}/services",
+    response_model=list[schemas.ServiceOut],
+    dependencies=[Depends(require_admin)],
+)
+def list_services(building_id: int, db: Session = Depends(get_db)):
+    if db.get(Building, building_id) is None:
+        raise HTTPException(404, "Edificio no encontrado")
+    return db.scalars(select(Service).where(Service.building_id == building_id).order_by(func.lower(Service.name))).all()
+
+
+@app.post(
+    "/api/buildings/{building_id}/services",
+    response_model=schemas.ServiceOut,
+    status_code=201,
+    dependencies=[Depends(require_admin)],
+)
+def create_service(building_id: int, data: schemas.ServiceIn, db: Session = Depends(get_db)):
+    if db.get(Building, building_id) is None:
+        raise HTTPException(404, "Edificio no encontrado")
+    service = Service(building_id=building_id, name=data.name)
+    db.add(service)
+    try:
+        db.commit()
+    except IntegrityError:  # uq_service_name
+        db.rollback()
+        raise HTTPException(409, f"El servicio «{data.name}» ya existe en este edificio")
+    return service
 
 
 # --- Propietario ---

@@ -104,6 +104,7 @@ input { display: block; width: 100%; margin-top: 4px; padding: 12px; font: 400 1
 /* El borde transparente se vuelve visible en el modo de alto contraste, que quita las sombras. */
 button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; font: 600 1rem/1.5 var(--font-body); color: var(--color-surface); background: var(--color-text); border: 1px solid transparent; border-radius: var(--radius-md); box-shadow: var(--clay-raised); text-decoration: none; cursor: pointer; }
 .secondary { color: var(--color-text); background: var(--color-surface); }
+.wide { width: 100%; }
 button:hover, .button:hover { background: color-mix(in srgb, var(--color-text) 85%, var(--color-surface)); }
 .secondary:hover { background: var(--color-page); }
 button:active, .button:active { box-shadow: var(--clay-pressed); transform: translateY(4px); }

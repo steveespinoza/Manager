@@ -1,6 +1,6 @@
 # Especificación 001: Administración de edificios
 
-**Estado:** aprobada el 2026-12-29. HU-7 y HU-8 se agregaron y aprobaron el mismo día
+**Estado:** aprobada el 2026-12-29. HU-7, HU-8 y HU-9 se agregaron y aprobaron el mismo día
 
 Este documento define **qué** debe hacer el sistema. El **cómo** (tecnologías, tablas, API) está en [ARQUITECTURA.md](../../ARQUITECTURA.md).
 
@@ -12,7 +12,7 @@ Que un administrador registre edificios, sus departamentos y los propietarios, y
 
 | Rol | Puede |
 |---|---|
-| **Admin** (uno solo) | Registrar y ver edificios, departamentos y propietarios; asignar una nueva contraseña a un propietario |
+| **Admin** (uno solo) | Registrar y ver edificios, departamentos, propietarios y servicios; asignar una nueva contraseña a un propietario |
 | **Propietario** | Ver únicamente sus departamentos |
 
 ## 3. Historias de usuario y criterios de aceptación
@@ -38,7 +38,7 @@ Como admin, quiero registrar un edificio para luego agregar sus departamentos.
 Como admin, quiero ver mis edificios y el detalle de cada uno.
 
 - **CA-3.1** Cuando abro la lista, entonces veo cada edificio con sus departamentos creados y el total previsto.
-- **CA-3.2** Cuando abro un edificio, entonces veo sus datos en su Panel de Control y sus departamentos, con su propietario, en Unidades.
+- **CA-3.2** Cuando abro un edificio, entonces puedo ver sus datos desde su Panel de Control y sus departamentos, con su propietario, en Unidades.
 
 ### HU-4: Registrar un departamento
 Como admin, quiero registrar un departamento con su propietario para que este pueda ingresar.
@@ -69,8 +69,8 @@ Como admin, quiero asignar una nueva contraseña a un propietario que olvidó la
 Como admin, quiero una barra lateral y un panel por edificio para ver solo lo relacionado con el que elegí.
 
 - **CA-7.1** Dado que ingresé como admin, cuando veo la lista de edificios, entonces la barra lateral muestra solo "Edificios".
-- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra sus datos y la opción "Unidades".
-- **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control" y "Unidades", y todo lo que veo es de ese edificio.
+- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra el botón "Información" y las opciones "Unidades" y "Servicios". Cuando pulso "Información", entonces veo en una ventana los datos del edificio y sus instrucciones de pago.
+- **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control", "Unidades" y "Servicios", y todo lo que veo es de ese edificio.
 
 ### HU-8: Consultar las unidades de un edificio
 Como admin, quiero encontrar una unidad y ver toda su información para atender a su propietario.
@@ -79,6 +79,15 @@ Como admin, quiero encontrar una unidad y ver toda su información para atender 
 - **CA-8.2** Cuando pulso "Info", entonces paso a la página de esa unidad, donde veo el edificio, la unidad y el nombre, correo y celular del propietario, y puedo asignarle una nueva contraseña (HU-6).
 - **CA-8.3** Dado el buscador, cuando escribo 2 caracteres o más, entonces solo veo las unidades cuyo número o nombre de propietario los contiene, sin distinguir mayúsculas ni tildes. Con menos de 2 las veo todas.
 - **CA-8.4** Dada una búsqueda sin coincidencias, entonces veo un mensaje que lo indica.
+
+### HU-9: Crear los servicios de un edificio
+Como admin, quiero crear los servicios de un edificio para después repartir su costo entre los departamentos.
+
+- **CA-9.1** Cuando abro Servicios, entonces veo los servicios de ese edificio, o un mensaje si todavía no hay ninguno.
+- **CA-9.2** Dado un nombre, cuando guardo, entonces veo un resumen y solo se crea si confirmo. Luego aparece en la lista.
+- **CA-9.3** Dado un nombre vacío, cuando guardo, entonces no se crea.
+- **CA-9.4** Dado un nombre que ya existe en ese edificio, sin distinguir mayúsculas, cuando guardo, entonces se rechaza. En otro edificio sí se permite.
+- **CA-9.5** Dado que soy propietario, cuando intento ver o crear servicios, entonces se me niega.
 
 ## 4. Datos
 
@@ -89,6 +98,7 @@ Todos los campos son obligatorios.
 | **Edificio** | nombre, dirección, n.° de departamentos (1 a 30), banco, n.° de cuenta, CCI, titular o razón social, correo de contacto |
 | **Departamento** | número o nombre de la unidad, edificio, propietario |
 | **Propietario** | nombre completo, correo (único, es su usuario), contraseña (mínimo 8 caracteres), celular |
+| **Servicio** | nombre, edificio |
 
 ## 5. Requisitos no funcionales
 
@@ -98,7 +108,7 @@ Todos los campos son obligatorios.
 
 ## 6. Fuera de alcance
 
-- Pagos en línea, cuotas, recibos y deudas. Los datos de pago son solo informativos.
+- Pagos en línea, cuotas, recibos y deudas. Los datos de pago son solo informativos y los servicios todavía no tienen monto.
 - Envío de correos.
 - Registro público, recuperación de contraseña por el propio usuario y acceso con Google.
 - Editar y eliminar registros (por ahora). La única excepción es la contraseña del propietario (HU-6).
@@ -110,6 +120,7 @@ Aprobadas el 2026-12-29.
 | # | Decisión | Se aplica en |
 |---|---|---|
 | **D-1** | El admin puede asignar una nueva contraseña a un propietario | HU-6 |
-| **D-2** | Se muestra un resumen para confirmar antes de registrar | CA-2.4, CA-4.7 |
+| **D-2** | Se muestra un resumen para confirmar antes de registrar | CA-2.4, CA-4.7, CA-9.2 |
 | **D-3** | La contraseña tiene mínimo 8 caracteres | CA-4.6, CA-6.2 |
 | **D-4** | La sesión dura 8 horas | CA-1.5 |
+| **D-5** | El costo de un servicio se repartirá en partes iguales entre los departamentos. El monto y el cobro se definirán después | HU-9 |
