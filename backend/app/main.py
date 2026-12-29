@@ -118,6 +118,16 @@ def lookup_owner(email: EmailStr, db: Session = Depends(get_db)):
     return db.scalar(select(User).where(User.email == email.lower(), User.role == OWNER))
 
 
+@app.put("/api/owners/{owner_id}/password", status_code=204, dependencies=[Depends(require_admin)])
+def set_owner_password(owner_id: int, data: schemas.PasswordIn, db: Session = Depends(get_db)):
+    owner = db.get(User, owner_id)
+    if owner is None or owner.role != OWNER:
+        raise HTTPException(404, "Propietario no encontrado")
+    owner.password_hash = hash_password(data.password)
+    owner.session_version = User.session_version + 1  # cierra sus sesiones abiertas
+    db.commit()
+
+
 @app.post(
     "/api/buildings/{building_id}/units",
     response_model=schemas.UnitOut,
