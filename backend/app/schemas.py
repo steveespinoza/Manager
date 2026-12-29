@@ -21,12 +21,11 @@ class LoginIn(BaseModel):
     password: str = Field(min_length=1)
 
 
-class UserOut(BaseModel):
-    model_config = ConfigDict(from_attributes=True)
-
+class SessionOut(BaseModel):
     full_name: str
     email: str
     role: str
+    expires_in: int  # segundos que le quedan a la sesión
 
 
 class BuildingIn(BaseModel):

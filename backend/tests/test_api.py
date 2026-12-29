@@ -242,6 +242,19 @@ def test_session_expires_after_eight_hours(client):
     assert status(int(time.time()) - 60) == 401
 
 
+def test_session_reports_its_remaining_time(client):
+    """CA-1.5"""
+    response = login(client, "admin@example.com", "admin-prueba-123")
+    assert response.json()["expires_in"] == pytest.approx(8 * 3600, abs=60)
+
+    # Al recargar la página cuenta lo que queda, no otras 8 horas.
+    secret = os.environ["SECRET_KEY"]
+    payload = jwt.decode(client.cookies["session"], secret, ["HS256"])
+    client.cookies.clear()
+    client.cookies.set("session", jwt.encode({**payload, "exp": int(time.time()) + 600}, secret, "HS256"))
+    assert client.get("/api/auth/me").json()["expires_in"] == pytest.approx(600, abs=60)
+
+
 def test_every_building_field_is_required(client):
     """CA-2.2"""
     as_admin(client)

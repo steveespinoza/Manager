@@ -20,6 +20,16 @@ export default function App() {
     api<User>('/auth/me').then(setUser).catch(() => setUser(null))
   }, [])
 
+  useEffect(() => {
+    if (!user) return
+    // Se compara la hora en vez de usar un solo temporizador, que se detiene si la computadora se suspende.
+    const expires = Date.now() + user.expires_in * 1000
+    const timer = setInterval(() => {
+      if (Date.now() >= expires) setUser(null)
+    }, 1000)
+    return () => clearInterval(timer)
+  }, [user])
+
   if (user === undefined) return <main>Cargando…</main>
   if (!user)
     return (
