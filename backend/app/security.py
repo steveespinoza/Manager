@@ -39,6 +39,7 @@ def current_user(request: Request, db: Session = Depends(get_db)) -> User:
         user = None
     if user is None:
         raise HTTPException(401, "Inicia sesión para continuar")
+    request.state.session_expires = payload["exp"]
     return user
 
 

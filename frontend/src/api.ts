@@ -1,4 +1,4 @@
-export type User = { full_name: string; email: string; role: 'admin' | 'propietario' }
+export type User = { full_name: string; email: string; role: 'admin' | 'propietario'; expires_in: number }
 
 export type Building = {
   id: number

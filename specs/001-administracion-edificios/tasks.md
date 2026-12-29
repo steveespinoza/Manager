@@ -80,6 +80,6 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
     - Se recorrieron en el navegador los criterios marcados "UI", sin fallos.
     - DT-4: con 8 altas simultáneas y un solo cupo se registra una. Sin el bloqueo de la fila se registraban las 8.
     - La base real quedó migrada, solo con la cuenta del admin.
-  - Observación: si vence la sesión de un propietario, su pantalla sigue visible hasta que la recarga, porque no vuelve a consultar la API. No recibe datos nuevos.
+  - Observación: si vence la sesión de un propietario, su pantalla sigue visible hasta que la recarga, porque no vuelve a consultar la API. No recibe datos nuevos. Corregido después: la pantalla vuelve al login al vencer la sesión.
 
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.

@@ -24,7 +24,7 @@ Como usuario, quiero ingresar con mi correo y contraseña para acceder a mi pane
 - **CA-1.2** Dado un correo o contraseña incorrectos, cuando ingreso, entonces veo un mensaje que no indica cuál de los dos falló.
 - **CA-1.3** Dado que no he iniciado sesión, cuando abro una página interna, entonces se me pide ingresar.
 - **CA-1.4** Dado que inicié sesión, cuando pulso "Salir", entonces mi sesión se cierra.
-- **CA-1.5** Dado que pasaron 8 horas desde que ingresé, cuando uso el sistema, entonces se me pide ingresar de nuevo.
+- **CA-1.5** Dado que pasaron 8 horas desde que ingresé, cuando uso el sistema o tengo una página abierta, entonces se me pide ingresar de nuevo y dejan de verse los datos.
 
 ### HU-2: Registrar un edificio
 Como admin, quiero registrar un edificio para luego agregar sus departamentos.

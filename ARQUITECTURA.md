@@ -94,7 +94,7 @@ Pagos, envío de correos, registro público, recuperación de contraseña por el
 ## Seguridad
 
 - Las contraseñas se guardan con hash (bcrypt) y tienen mínimo 8 caracteres.
-- La sesión dura 8 horas, en una cookie `HttpOnly` con `SameSite=Lax`.
+- La sesión dura 8 horas, en una cookie `HttpOnly` con `SameSite=Lax`. El login y `/api/auth/me` informan cuánto le queda, y el frontend vuelve al login al vencer.
 - La API revisa el rol en cada ruta protegida. El propietario solo recibe sus departamentos.
 - Los secretos van en `backend/.env`, que está excluido en `.gitignore`.
 
@@ -163,7 +163,7 @@ Cada criterio de aceptación tiene un lugar donde se resuelve y una forma de com
 | CA-1.1, CA-1.2 | Login | `POST /api/auth/login` | API, UI |
 | CA-1.3 | Todas | `GET /api/auth/me` | API, UI |
 | CA-1.4 | Todas | `POST /api/auth/logout` | API, UI |
-| CA-1.5 | Todas | Vencimiento del token | API |
+| CA-1.5 | Todas | Vencimiento del token | API, UI |
 | CA-2.1, CA-2.2, CA-2.3 | Edificios | `POST /api/buildings` | API, UI |
 | CA-2.4 | Edificios | Solo frontend | UI |
 | CA-3.1 | Edificios | `GET /api/buildings` | API, UI |

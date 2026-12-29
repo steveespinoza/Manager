@@ -1,6 +1,7 @@
+import time
 from contextlib import asynccontextmanager
 
-from fastapi import Depends, FastAPI, HTTPException, Response
+from fastapi import Depends, FastAPI, HTTPException, Request, Response
 from pydantic import EmailStr
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
@@ -53,7 +54,11 @@ app = FastAPI(title="Administración de Edificios", lifespan=lifespan)
 # --- Sesión ---
 
 
-@app.post("/api/auth/login", response_model=schemas.UserOut)
+def session_data(user: User, expires_in: int) -> dict:
+    return {"full_name": user.full_name, "email": user.email, "role": user.role, "expires_in": expires_in}
+
+
+@app.post("/api/auth/login", response_model=schemas.SessionOut)
 def login(data: schemas.LoginIn, response: Response, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == data.email.lower()))
     if user is None or not verify_password(data.password, user.password_hash):
@@ -66,7 +71,7 @@ def login(data: schemas.LoginIn, response: Response, db: Session = Depends(get_d
         samesite="lax",
         secure=get_settings().cookie_secure,
     )
-    return user
+    return session_data(user, SESSION_HOURS * 3600)
 
 
 @app.post("/api/auth/logout", status_code=204)
@@ -74,9 +79,9 @@ def logout(response: Response):
     response.delete_cookie(COOKIE)
 
 
-@app.get("/api/auth/me", response_model=schemas.UserOut)
-def me(user: User = Depends(current_user)):
-    return user
+@app.get("/api/auth/me", response_model=schemas.SessionOut)
+def me(request: Request, user: User = Depends(current_user)):
+    return session_data(user, int(request.state.session_expires - time.time()))
 
 
 # --- Administrador ---
