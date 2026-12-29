@@ -17,6 +17,10 @@ def hash_password(password: str) -> str:
     return bcrypt.hashpw(password.encode(), bcrypt.gensalt()).decode()
 
 
+# Se compara cuando el correo no existe, para que el login tarde lo mismo y no lo revele.
+DUMMY_HASH = hash_password("")
+
+
 def verify_password(password: str, password_hash: str) -> bool:
     data = password.encode()
     return len(data) <= 72 and bcrypt.checkpw(data, password_hash.encode())
