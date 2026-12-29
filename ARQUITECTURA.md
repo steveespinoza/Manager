@@ -145,6 +145,8 @@ Copiar `backend/.env.example` como `backend/.env` y completar:
 | Detalle del edificio: departamentos, registro y nueva contraseña | `/edificios/:id` | Admin |
 | Mis departamentos | `/` | Propietario |
 
+Los formularios del admin (edificio, departamento y nueva contraseña) se abren en ventanas modales. El resumen de confirmación aparece encima del formulario, que conserva lo escrito.
+
 ## Decisiones técnicas
 
 | # | Decisión | Motivo |

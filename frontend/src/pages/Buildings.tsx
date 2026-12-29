@@ -1,8 +1,9 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useState, type FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { api, type Building } from '../api'
 import ConfirmDialog from '../ConfirmDialog'
 import Field from '../Field'
+import Modal from '../Modal'
 import { useLoad } from '../useLoad'
 
 const LABELS = {
@@ -20,10 +21,10 @@ const NAMES = Object.keys(LABELS) as (keyof typeof LABELS)[]
 
 export default function Buildings() {
   const { data: buildings, error, reload } = useLoad<Building[]>('/buildings')
+  const [adding, setAdding] = useState(false)
   const [formError, setFormError] = useState('')
   const [saving, setSaving] = useState(false)
   const [pending, setPending] = useState<BuildingForm | null>(null)
-  const form = useRef<HTMLFormElement>(null)
 
   function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -39,7 +40,7 @@ export default function Buildings() {
     setSaving(true)
     try {
       await api('/buildings', { ...data, num_units: Number(data.num_units) })
-      form.current?.reset()
+      setAdding(false)
       reload()
     } catch (e) {
       setFormError((e as Error).message)
@@ -51,7 +52,17 @@ export default function Buildings() {
 
   return (
     <>
-      <h1>Edificios</h1>
+      <div className="heading">
+        <h1>Edificios</h1>
+        <button
+          onClick={() => {
+            setFormError('')
+            setAdding(true)
+          }}
+        >
+          Registrar edificio
+        </button>
+      </div>
       {error && <p className="error">{error}</p>}
       {buildings?.length === 0 && <p>Todavía no hay edificios registrados.</p>}
       <ul className="cards">
@@ -66,25 +77,33 @@ export default function Buildings() {
         ))}
       </ul>
 
-      <form ref={form} onSubmit={review}>
-        <h2>Registrar edificio</h2>
-        <fieldset>
-          <legend>Datos generales</legend>
-          <Field label="Nombre" name="name" maxLength={150} placeholder="Ej. Condominio Las Palmas" />
-          <Field label="Dirección" name="address" maxLength={250} placeholder="Ej. Av. Principal 123" />
-          <Field label="N° de departamentos (1 a 30)" name="num_units" type="number" min={1} max={30} />
-        </fieldset>
-        <fieldset>
-          <legend>Instrucciones de pago (facturación)</legend>
-          <Field label="Banco" name="bank" maxLength={100} placeholder="Ej. BCP" />
-          <Field label="N° de cuenta" name="account_number" maxLength={40} />
-          <Field label="CCI" name="cci" maxLength={40} />
-          <Field label="Titular / Razón social" name="account_holder" maxLength={150} />
-          <Field label="Correo de contacto" name="contact_email" type="email" />
-        </fieldset>
-        {formError && <p className="error">{formError}</p>}
-        <button>Registrar edificio</button>
-      </form>
+      {adding && (
+        <Modal title="Registrar edificio" busy={saving} onClose={() => setAdding(false)}>
+          <form onSubmit={review}>
+            <fieldset>
+              <legend>Datos generales</legend>
+              <Field label="Nombre" name="name" maxLength={150} placeholder="Ej. Condominio Las Palmas" />
+              <Field label="Dirección" name="address" maxLength={250} placeholder="Ej. Av. Principal 123" />
+              <Field label="N° de departamentos (1 a 30)" name="num_units" type="number" min={1} max={30} />
+            </fieldset>
+            <fieldset>
+              <legend>Instrucciones de pago (facturación)</legend>
+              <Field label="Banco" name="bank" maxLength={100} placeholder="Ej. BCP" />
+              <Field label="N° de cuenta" name="account_number" maxLength={40} />
+              <Field label="CCI" name="cci" maxLength={40} />
+              <Field label="Titular / Razón social" name="account_holder" maxLength={150} />
+              <Field label="Correo de contacto" name="contact_email" type="email" />
+            </fieldset>
+            {formError && <p className="error">{formError}</p>}
+            <div className="actions">
+              <button type="button" className="secondary" onClick={() => setAdding(false)}>
+                Cancelar
+              </button>
+              <button>Continuar</button>
+            </div>
+          </form>
+        </Modal>
+      )}
 
       {pending && (
         <ConfirmDialog
