@@ -142,7 +142,9 @@ Copiar `backend/.env.example` como `backend/.env` y completar:
 |---|---|---|
 | Login | Cualquiera, si no hay sesión | Público |
 | Edificios: lista y registro | `/` | Admin |
-| Detalle del edificio: departamentos, registro y nueva contraseña | `/edificios/:id` | Admin |
+| Panel de Control del edificio: datos y opciones | `/edificios/:id` | Admin |
+| Unidades del edificio: lista, buscador y registro | `/edificios/:id/unidades` | Admin |
+| Información de la unidad y nueva contraseña | `/edificios/:id/unidades/:unitId` | Admin |
 | Mis departamentos | `/` | Propietario |
 
 Los formularios del admin (edificio, departamento y nueva contraseña) se abren en ventanas modales. El resumen de confirmación aparece encima del formulario, que conserva lo escrito.
@@ -156,6 +158,7 @@ Los formularios del admin (edificio, departamento y nueva contraseña) se abren 
 | **DT-3** | Las tablas se crean y cambian con migraciones de Alembic, no al arrancar | `create_all` no modifica tablas existentes |
 | **DT-4** | El máximo de departamentos se comprueba bloqueando la fila del edificio | Evita que dos registros simultáneos lo superen |
 | **DT-5** | La unidad única por edificio y el correo único se garantizan también en la base de datos | Protege los datos aunque falle una validación |
+| **DT-6** | El buscador de unidades filtra en el navegador | Un edificio tiene como máximo 30 unidades y el detalle ya las trae todas |
 
 ## Trazabilidad
 
@@ -170,12 +173,14 @@ Cada criterio de aceptación tiene un lugar donde se resuelve y una forma de com
 | CA-2.1, CA-2.2, CA-2.3 | Edificios | `POST /api/buildings` | API, UI |
 | CA-2.4 | Edificios | Solo frontend | UI |
 | CA-3.1 | Edificios | `GET /api/buildings` | API, UI |
-| CA-3.2 | Detalle del edificio | `GET /api/buildings/{id}` | API, UI |
-| CA-4.1, CA-4.2, CA-4.3, CA-4.4, CA-4.5, CA-4.6 | Detalle del edificio | `POST /api/buildings/{id}/units` | API |
-| CA-4.7 | Detalle del edificio | `GET /api/owners/lookup` | UI |
+| CA-3.2 | Panel de Control, Unidades | `GET /api/buildings/{id}` | API, UI |
+| CA-4.1, CA-4.2, CA-4.3, CA-4.4, CA-4.5, CA-4.6 | Unidades | `POST /api/buildings/{id}/units` | API |
+| CA-4.7 | Unidades | `GET /api/owners/lookup` | UI |
 | CA-5.1, CA-5.2 | Mis departamentos | `GET /api/my/buildings` | API, UI |
 | CA-5.3 | Todas | Validación del rol y del propietario | API |
-| CA-6.1, CA-6.2, CA-6.3 | Detalle del edificio | `PUT /api/owners/{id}/password` | API, UI |
+| CA-6.1, CA-6.2, CA-6.3 | Información de la unidad | `PUT /api/owners/{id}/password` | API, UI |
+| CA-7.1, CA-7.2, CA-7.3 | Barra lateral, Panel de Control | `GET /api/buildings/{id}` | UI |
+| CA-8.1, CA-8.2, CA-8.3, CA-8.4 | Unidades, Información de la unidad | `GET /api/buildings/{id}` | UI |
 
 ## Código existente
 
