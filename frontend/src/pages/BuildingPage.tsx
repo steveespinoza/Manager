@@ -1,6 +1,7 @@
-import { useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { api, type BuildingDetail, type Owner } from '../api'
+import ConfirmDialog from '../ConfirmDialog'
 import Field from '../Field'
 import { useLoad } from '../useLoad'
 
@@ -53,73 +54,124 @@ export default function BuildingPage() {
   )
 }
 
+type NewUnit = {
+  number: string
+  owner_email: string
+  owner_name?: string
+  owner_password?: string
+  owner_phone?: string
+}
+
+const findOwner = (email: string) => api<Owner | null>(`/owners/lookup?email=${encodeURIComponent(email)}`)
+
 function UnitForm({ buildingId, onSaved }: { buildingId: number; onSaved: () => void }) {
   const [email, setEmail] = useState('')
   const [existing, setExisting] = useState<Owner | null>(null)
   const [error, setError] = useState('')
-  const [saving, setSaving] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [pending, setPending] = useState<{ unit: NewUnit; owner: Owner | null } | null>(null)
+  const form = useRef<HTMLFormElement>(null)
 
   async function lookup() {
     if (!email.includes('@')) return
-    setExisting(await api<Owner | null>(`/owners/lookup?email=${encodeURIComponent(email)}`).catch(() => null))
+    // Solo adelanta el aviso: si falla, `review` vuelve a buscar y muestra el error.
+    setExisting(await findOwner(email).catch(() => null))
   }
 
-  async function submit(event: FormEvent<HTMLFormElement>) {
+  async function review(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    const form = event.currentTarget
-    const data = Object.fromEntries(new FormData(form))
-    if (!window.confirm(`¿Registrar la unidad «${data.number}»? Por ahora no se podrá editar ni eliminar.`)) return
-    setSaving(true)
+    const input = new FormData(event.currentTarget)
+    const value = (name: string) => String(input.get(name) ?? '').trim()
+    const unit = { number: value('number'), owner_email: value('owner_email') }
+    setBusy(true)
     try {
-      await api(`/buildings/${buildingId}/units`, data)
-      form.reset()
+      const owner = await findOwner(unit.owner_email)
+      setExisting(owner)
+      const account = {
+        owner_name: value('owner_name'),
+        owner_password: String(input.get('owner_password') ?? ''),
+        owner_phone: value('owner_phone'),
+      }
+      if (!unit.number || (!owner && Object.values(account).some((v) => !v))) throw new Error('Completa todos los campos')
+      setError('')
+      setPending({ unit: owner ? unit : { ...unit, ...account }, owner })
+    } catch (e) {
+      setError((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function save(unit: NewUnit) {
+    setBusy(true)
+    try {
+      await api(`/buildings/${buildingId}/units`, unit)
+      form.current?.reset()
       setEmail('')
       setExisting(null)
-      setError('')
       onSaved()
     } catch (e) {
       setError((e as Error).message)
     } finally {
-      setSaving(false)
+      setBusy(false)
+      setPending(null)
     }
   }
 
   return (
-    <form onSubmit={submit}>
-      <h2>Agregar departamento</h2>
-      <Field label="Número o nombre de la unidad" name="number" maxLength={50} />
-      <Field
-        label="Correo del propietario (usuario de ingreso)"
-        name="owner_email"
-        type="email"
-        autoComplete="off"
-        value={email}
-        onChange={(e) => {
-          setEmail(e.target.value)
-          setExisting(null)
-        }}
-        onBlur={lookup}
-      />
-      {existing ? (
-        <p className="note">
-          Propietario ya registrado: <strong>{existing.full_name}</strong> ({existing.phone}). Se le asignará esta
-          unidad y conserva su contraseña.
-        </p>
-      ) : (
-        <>
-          <Field label="Nombre completo del propietario" name="owner_name" maxLength={150} />
-          <Field
-            label="Contraseña del propietario (mínimo 8 caracteres)"
-            name="owner_password"
-            type="password"
-            minLength={8}
-            autoComplete="new-password"
-          />
-          <Field label="Celular del propietario" name="owner_phone" type="tel" maxLength={30} />
-        </>
+    <>
+      <form ref={form} onSubmit={review}>
+        <h2>Agregar departamento</h2>
+        <Field label="Número o nombre de la unidad" name="number" maxLength={50} />
+        <Field
+          label="Correo del propietario (usuario de ingreso)"
+          name="owner_email"
+          type="email"
+          autoComplete="off"
+          value={email}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            setExisting(null)
+          }}
+          onBlur={lookup}
+        />
+        {existing ? (
+          <p className="note">
+            Propietario ya registrado: <strong>{existing.full_name}</strong> ({existing.phone}). Se le asignará esta
+            unidad y conserva su contraseña.
+          </p>
+        ) : (
+          <>
+            <Field label="Nombre completo del propietario" name="owner_name" maxLength={150} />
+            <Field
+              label="Contraseña del propietario (mínimo 8 caracteres)"
+              name="owner_password"
+              type="password"
+              minLength={8}
+              autoComplete="new-password"
+            />
+            <Field label="Celular del propietario" name="owner_phone" type="tel" maxLength={30} />
+          </>
+        )}
+        {error && <p className="error">{error}</p>}
+        <button disabled={busy}>Agregar departamento</button>
+      </form>
+
+      {pending && (
+        <ConfirmDialog
+          title="¿Agregar este departamento?"
+          items={[
+            ['Unidad', pending.unit.number],
+            ['Propietario', pending.owner?.full_name ?? pending.unit.owner_name ?? ''],
+            ['Cuenta', pending.owner ? 'Ya existe: conserva sus datos y su contraseña' : 'Nueva: se creará al confirmar'],
+            ['Correo', pending.owner?.email ?? pending.unit.owner_email],
+            ['Celular', pending.owner?.phone ?? pending.unit.owner_phone ?? ''],
+          ]}
+          saving={busy}
+          onConfirm={() => save(pending.unit)}
+          onBack={() => setPending(null)}
+        />
       )}
-      {error && <p className="error">{error}</p>}
-      <button disabled={saving}>Agregar departamento</button>
-    </form>
+    </>
   )
 }
