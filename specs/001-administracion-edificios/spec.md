@@ -38,7 +38,7 @@ Como admin, quiero registrar un edificio para luego agregar sus departamentos.
 Como admin, quiero ver mis edificios y el detalle de cada uno.
 
 - **CA-3.1** Cuando abro la lista, entonces veo cada edificio con sus departamentos creados y el total previsto.
-- **CA-3.2** Cuando abro un edificio, entonces veo sus datos en su Panel de Control y sus departamentos, con su propietario, en Unidades.
+- **CA-3.2** Cuando abro un edificio, entonces puedo ver sus datos desde su Panel de Control y sus departamentos, con su propietario, en Unidades.
 
 ### HU-4: Registrar un departamento
 Como admin, quiero registrar un departamento con su propietario para que este pueda ingresar.
@@ -69,7 +69,7 @@ Como admin, quiero asignar una nueva contraseña a un propietario que olvidó la
 Como admin, quiero una barra lateral y un panel por edificio para ver solo lo relacionado con el que elegí.
 
 - **CA-7.1** Dado que ingresé como admin, cuando veo la lista de edificios, entonces la barra lateral muestra solo "Edificios".
-- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra sus datos y la opción "Unidades".
+- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra el botón "Información" y la opción "Unidades". Cuando pulso "Información", entonces veo en una ventana los datos del edificio y sus instrucciones de pago.
 - **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control" y "Unidades", y todo lo que veo es de ese edificio.
 
 ### HU-8: Consultar las unidades de un edificio

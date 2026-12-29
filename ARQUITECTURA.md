@@ -143,7 +143,7 @@ Copiar `backend/.env.example` como `backend/.env` y completar:
 |---|---|---|
 | Login | Cualquiera, si no hay sesión | Público |
 | Edificios: lista y registro | `/` | Admin |
-| Panel de Control del edificio: datos y opciones | `/edificios/:id` | Admin |
+| Panel de Control del edificio: opciones y datos en un modal | `/edificios/:id` | Admin |
 | Unidades del edificio: lista, buscador y registro | `/edificios/:id/unidades` | Admin |
 | Información de la unidad y nueva contraseña | `/edificios/:id/unidades/:unitId` | Admin |
 | Mis departamentos | `/` | Propietario |
