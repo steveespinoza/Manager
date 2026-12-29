@@ -41,7 +41,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 
 ## B. Backend
 
-- [ ] **T03. Cerrar sesiones al cambiar la contraseña** (DT-2) · depende de T02
+- [x] **T03. Cerrar sesiones al cambiar la contraseña** (DT-2) · depende de T02
   - Incluir `session_version` en el token y compararlo en cada petición.
   - Listo cuando: una prueba confirma que un token con una versión anterior recibe 401.
 - [ ] **T04. Asignar una nueva contraseña** (CA-6.1, CA-6.2, CA-6.3) · depende de T03

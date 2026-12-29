@@ -5,6 +5,8 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
+from sqlalchemy import update
+from sqlalchemy.orm import Session
 
 # Por defecto usa SQLite. Para probar contra PostgreSQL, define TEST_DATABASE_URL
 # apuntando a una base VACÍA y desechable (las pruebas borran sus tablas).
@@ -13,7 +15,9 @@ os.environ["SECRET_KEY"] = "clave-solo-para-pruebas-0123456789abcdef"
 os.environ["ADMIN_EMAIL"] = "admin@example.com"
 os.environ["ADMIN_PASSWORD"] = "admin-prueba-123"
 
+from app.database import get_engine  # noqa: E402
 from app.main import app  # noqa: E402
+from app.models import User  # noqa: E402
 
 ALEMBIC = Config(Path(__file__).resolve().parent.parent / "alembic.ini")
 
@@ -101,3 +105,37 @@ def test_owner_sees_only_own_units_across_buildings(client):
 
     assert client.post("/api/auth/logout").status_code == 204
     assert client.get("/api/my/buildings").status_code == 401
+
+
+def test_new_session_version_closes_only_that_users_sessions(client):
+    """DT-2"""
+    as_admin(client)
+    url = f"/api/buildings/{new_building(client)}/units"
+    client.post(url, json=OWNER)
+    client.post(url, json={**OWNER, "number": "102", "owner_email": "luis@example.com"})
+    sessions = {}
+    for email in ("ana@example.com", "luis@example.com"):
+        assert login(client, email, "propietario-123").status_code == 200
+        sessions[email] = client.cookies["session"]
+
+    def status(email):
+        client.cookies.clear()
+        client.cookies.set("session", sessions[email])
+        return client.get("/api/my/buildings").status_code
+
+    assert status("ana@example.com") == 200
+
+    with Session(get_engine()) as db:
+        db.execute(
+            update(User)
+            .where(User.email == "ana@example.com")
+            .values(session_version=User.session_version + 1)
+        )
+        db.commit()
+
+    assert status("ana@example.com") == 401
+    assert status("luis@example.com") == 200
+
+    client.cookies.clear()
+    assert login(client, "ana@example.com", "propietario-123").status_code == 200
+    assert client.get("/api/my/buildings").status_code == 200

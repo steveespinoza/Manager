@@ -22,15 +22,19 @@ def verify_password(password: str, password_hash: str) -> bool:
     return len(data) <= 72 and bcrypt.checkpw(data, password_hash.encode())
 
 
-def create_token(user_id: int) -> str:
+def create_token(user: User) -> str:
     expires = datetime.now(timezone.utc) + timedelta(hours=SESSION_HOURS)
-    return jwt.encode({"sub": str(user_id), "exp": expires}, get_settings().secret_key, "HS256")
+    payload = {"sub": str(user.id), "ver": user.session_version, "exp": expires}
+    return jwt.encode(payload, get_settings().secret_key, "HS256")
 
 
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     try:
         payload = jwt.decode(request.cookies.get(COOKIE, ""), get_settings().secret_key, ["HS256"])
         user = db.get(User, int(payload["sub"]))
+        # Una versión anterior significa que la contraseña cambió después de iniciar esta sesión.
+        if user and payload["ver"] != user.session_version:
+            user = None
     except (jwt.PyJWTError, KeyError, ValueError):
         user = None
     if user is None:
