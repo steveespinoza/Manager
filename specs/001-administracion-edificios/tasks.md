@@ -47,7 +47,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 - [x] **T04. Asignar una nueva contraseña** (CA-6.1, CA-6.2, CA-6.3) · depende de T03
   - Crear `PUT /api/owners/{id}/password`, solo para el admin y solo sobre propietarios. Agregar el `id` del propietario al detalle del edificio.
   - Listo cuando: las pruebas confirman que la nueva contraseña funciona, la anterior no, una corta se rechaza y un propietario recibe 403.
-- [ ] **T05. Completar las pruebas de la API** · depende de T02
+- [x] **T05. Completar las pruebas de la API** · depende de T02
   - Sesión vencida (CA-1.5), lista y detalle de edificios (CA-3.1, CA-3.2), misma unidad en otro edificio (CA-4.3), contraseña corta (CA-4.6), propietario existente sin cambios en sus datos (CA-4.2) y datos de pago del propietario (CA-5.2).
   - Listo cuando: todo criterio marcado "API" en la trazabilidad del plan tiene al menos una prueba que pasa.
 
