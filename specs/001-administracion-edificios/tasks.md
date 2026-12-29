@@ -69,11 +69,17 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 
 ## D. Entrega
 
-- [ ] **T11. Preparar Neon** · la hace Steve, sin dependencias
+- [x] **T11. Preparar Neon** · la hace Steve, sin dependencias
   - Crear la cuenta y el proyecto en Neon, y completar `backend/.env` a partir de `backend/.env.example`.
   - Listo cuando: `backend/.env` tiene todos sus valores. No deben pegarse en el chat.
-- [ ] **T12. Comprobación final** · depende de T01 a T11
+- [x] **T12. Comprobación final** · depende de T01 a T11
   - Aplicar las migraciones en Neon, y recorrer en el navegador todos los criterios marcados "UI".
   - Listo cuando: los 24 criterios están comprobados y cualquier fallo está corregido.
+  - Resultado (2026-12-29), en una base de pruebas de Neon (PostgreSQL 18):
+    - Pasan las 17 pruebas de la API, que cubren 22 criterios. CA-2.4 y CA-4.7 se comprobaron en el navegador.
+    - Se recorrieron en el navegador los criterios marcados "UI", sin fallos.
+    - DT-4: con 8 altas simultáneas y un solo cupo se registra una. Sin el bloqueo de la fila se registraban las 8.
+    - La base real quedó migrada, solo con la cuenta del admin.
+  - Observación: si vence la sesión de un propietario, su pantalla sigue visible hasta que la recarga, porque no vuelve a consultar la API. No recibe datos nuevos.
 
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.
