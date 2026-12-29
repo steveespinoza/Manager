@@ -1,4 +1,7 @@
-from sqlalchemy import ForeignKey, Index, String, func
+from datetime import date
+from decimal import Decimal
+
+from sqlalchemy import ForeignKey, Index, Numeric, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .database import Base
@@ -62,3 +65,19 @@ class Service(Base):
 
 # Un servicio no se repite dentro del mismo edificio (sin distinguir mayúsculas).
 Index("uq_service_name", Service.building_id, func.lower(Service.name), unique=True)
+
+
+class Consumption(Base):
+    __tablename__ = "consumptions"
+    # Un servicio se cobra una sola vez por mes.
+    __table_args__ = (UniqueConstraint("service_id", "year", "month", name="uq_consumption_period"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    service_id: Mapped[int] = mapped_column(ForeignKey("services.id"))
+    amount: Mapped[Decimal] = mapped_column(Numeric(10, 2))
+    year: Mapped[int]
+    month: Mapped[int]
+    issue_date: Mapped[date]
+    due_date: Mapped[date]
+
+    service: Mapped[Service] = relationship()

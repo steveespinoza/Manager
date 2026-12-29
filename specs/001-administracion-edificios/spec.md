@@ -1,6 +1,6 @@
 # Especificación 001: Administración de edificios
 
-**Estado:** aprobada el 2026-12-29. HU-7, HU-8 y HU-9 se agregaron y aprobaron el mismo día
+**Estado:** aprobada el 2026-12-29. HU-7 a HU-10 se agregaron y aprobaron el mismo día
 
 Este documento define **qué** debe hacer el sistema. El **cómo** (tecnologías, tablas, API) está en [ARQUITECTURA.md](../../ARQUITECTURA.md).
 
@@ -12,7 +12,7 @@ Que un administrador registre edificios, sus departamentos y los propietarios, y
 
 | Rol | Puede |
 |---|---|
-| **Admin** (uno solo) | Registrar y ver edificios, departamentos, propietarios y servicios; asignar una nueva contraseña a un propietario |
+| **Admin** (uno solo) | Registrar y ver edificios, departamentos, propietarios, servicios y consumos; asignar una nueva contraseña a un propietario |
 | **Propietario** | Ver únicamente sus departamentos |
 
 ## 3. Historias de usuario y criterios de aceptación
@@ -69,8 +69,8 @@ Como admin, quiero asignar una nueva contraseña a un propietario que olvidó la
 Como admin, quiero una barra lateral y un panel por edificio para ver solo lo relacionado con el que elegí.
 
 - **CA-7.1** Dado que ingresé como admin, cuando veo la lista de edificios, entonces la barra lateral muestra solo "Edificios".
-- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra el botón "Información" y las opciones "Unidades" y "Servicios". Cuando pulso "Información", entonces veo en una ventana los datos del edificio y sus instrucciones de pago.
-- **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control", "Unidades" y "Servicios", y todo lo que veo es de ese edificio.
+- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra el botón "Información" y las opciones "Unidades", "Servicios" y "Registrar consumo". Cuando pulso "Información", entonces veo en una ventana los datos del edificio y sus instrucciones de pago.
+- **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control", "Unidades", "Servicios" y "Registrar consumo", y todo lo que veo es de ese edificio.
 
 ### HU-8: Consultar las unidades de un edificio
 Como admin, quiero encontrar una unidad y ver toda su información para atender a su propietario.
@@ -89,6 +89,17 @@ Como admin, quiero crear los servicios de un edificio para después repartir su 
 - **CA-9.4** Dado un nombre que ya existe en ese edificio, sin distinguir mayúsculas, cuando guardo, entonces se rechaza. En otro edificio sí se permite.
 - **CA-9.5** Dado que soy propietario, cuando intento ver o crear servicios, entonces se me niega.
 
+### HU-10: Registrar el consumo de un servicio
+Como admin, quiero registrar cuánto costó un servicio en un mes para saber cuánto le toca a cada departamento.
+
+- **CA-10.1** Cuando abro Registrar consumo, entonces elijo entre los servicios de ese edificio, y el mes y el año actuales vienen seleccionados. Si no hay servicios, se me indica que cree uno.
+- **CA-10.2** Dado el formulario válido, cuando guardo, entonces veo un resumen y solo se registra si confirmo. Luego aparece en la lista de consumos registrados.
+- **CA-10.3** Dado un monto, entonces veo cuánto le toca a cada departamento: el monto dividido entre el total de departamentos del edificio.
+- **CA-10.4** Dado un campo vacío, un monto que no es mayor que cero o tiene más de 2 decimales, o un año fuera de 2026 a 2029, cuando guardo, entonces no se registra.
+- **CA-10.5** Dada una fecha de vencimiento anterior a la de emisión, cuando guardo, entonces no se registra.
+- **CA-10.6** Dado un servicio que ya tiene un consumo en ese mes y año, cuando guardo, entonces se rechaza.
+- **CA-10.7** Dado que soy propietario, cuando intento ver o registrar consumos, entonces se me niega.
+
 ## 4. Datos
 
 Todos los campos son obligatorios.
@@ -99,6 +110,7 @@ Todos los campos son obligatorios.
 | **Departamento** | número o nombre de la unidad, edificio, propietario |
 | **Propietario** | nombre completo, correo (único, es su usuario), contraseña (mínimo 8 caracteres), celular |
 | **Servicio** | nombre, edificio |
+| **Consumo** | servicio, monto total en soles, mes y año de facturación (en los que se cobra), fecha de emisión o inicio y fecha de vencimiento o fin del recibo (solo informativas) |
 
 ## 5. Requisitos no funcionales
 
@@ -108,7 +120,8 @@ Todos los campos son obligatorios.
 
 ## 6. Fuera de alcance
 
-- Pagos en línea, cuotas, recibos y deudas. Los datos de pago son solo informativos y los servicios todavía no tienen monto.
+- Pagos en línea, cuotas, recibos y deudas. Los datos de pago son solo informativos. Los consumos se registran, pero todavía no generan deudas ni los ve el propietario.
+- Fotos de recibos y vouchers (por ahora).
 - Envío de correos.
 - Registro público, recuperación de contraseña por el propio usuario y acceso con Google.
 - Editar y eliminar registros (por ahora). La única excepción es la contraseña del propietario (HU-6).
@@ -120,7 +133,9 @@ Aprobadas el 2026-12-29.
 | # | Decisión | Se aplica en |
 |---|---|---|
 | **D-1** | El admin puede asignar una nueva contraseña a un propietario | HU-6 |
-| **D-2** | Se muestra un resumen para confirmar antes de registrar | CA-2.4, CA-4.7, CA-9.2 |
+| **D-2** | Se muestra un resumen para confirmar antes de registrar | CA-2.4, CA-4.7, CA-9.2, CA-10.2 |
 | **D-3** | La contraseña tiene mínimo 8 caracteres | CA-4.6, CA-6.2 |
 | **D-4** | La sesión dura 8 horas | CA-1.5 |
-| **D-5** | El costo de un servicio se repartirá en partes iguales entre los departamentos. El monto y el cobro se definirán después | HU-9 |
+| **D-5** | El costo de un servicio se repartirá en partes iguales entre los departamentos. El monto se registra por mes; el cobro se definirá después | HU-9, HU-10 |
+| **D-6** | El monto se divide entre el total de departamentos con que se registró el edificio, aunque falte registrar alguno | CA-10.3 |
+| **D-7** | Lo que le toca a cada departamento se redondea a céntimos, así que la suma puede diferir del total en unos céntimos | CA-10.3 |

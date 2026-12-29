@@ -29,6 +29,9 @@ export default function BuildingPanel() {
         <LinkCard to="servicios" icon="service" title="Servicios">
           Servicios del edificio cuyo costo se repartirá entre los departamentos.
         </LinkCard>
+        <LinkCard to="consumos" icon="consumption" title="Registrar consumo">
+          Monto mensual de cada servicio, dividido entre los departamentos.
+        </LinkCard>
       </ul>
 
       {showingInfo && (

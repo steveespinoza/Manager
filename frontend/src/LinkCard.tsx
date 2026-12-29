@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 
-type Props = { to: string; icon: 'building' | 'unit' | 'service'; title: string; badge?: string; children: ReactNode }
+type Props = { to: string; icon: 'building' | 'unit' | 'service' | 'consumption'; title: string; badge?: string; children: ReactNode }
 
 export default function LinkCard({ to, icon, title, badge, children }: Props) {
   return (

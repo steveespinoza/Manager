@@ -118,5 +118,9 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
   - Tabla `services` con su migración, rutas para listar y crear, y pantalla Servicios en la barra lateral y el Panel de Control.
   - Listo cuando: pasan las pruebas de la API, se comprueban sus criterios en el navegador y la migración está aplicada en la base real.
   - Resultado (2026-12-29): 22 pruebas pasan en SQLite, criterios comprobados en el navegador con una base temporal y migración 0002 aplicada en Neon.
+- [x] **T20. Registrar consumo** (CA-10.1 a CA-10.7, CA-7.2, CA-7.3, DT-8) · depende de T19
+  - Tabla `consumptions` con su migración, rutas para listar y registrar, y pantalla Registrar consumo con el formulario y los consumos registrados.
+  - Listo cuando: pasan las pruebas de la API, se comprueban sus criterios en el navegador y la migración está aplicada en la base real.
+  - Resultado (2026-12-29): 27 pruebas pasan en SQLite, criterios comprobados en el navegador con una base temporal y migración 0003 aplicada en Neon.
 
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.

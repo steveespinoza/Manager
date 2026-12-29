@@ -16,6 +16,17 @@ export type Building = {
 export type Owner = { id: number; full_name: string; email: string; phone: string }
 export type Unit = { id: number; number: string; owner: Owner }
 export type Service = { id: number; name: string }
+export type Consumption = {
+  id: number
+  service_name: string
+  // La API envía los montos como texto para no perder decimales.
+  amount: string
+  amount_per_unit: string
+  month: number
+  year: number
+  issue_date: string
+  due_date: string
+}
 export type BuildingDetail = Building & { units: Unit[] }
 export type OwnerBuilding = Omit<Building, 'id' | 'num_units' | 'units_created'> & {
   units: { id: number; number: string }[]

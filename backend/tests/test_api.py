@@ -417,3 +417,105 @@ def test_services_are_only_for_the_admin(client):
     assert login(client, OWNER["owner_email"], OWNER["owner_password"]).status_code == 200
     assert client.get(url).status_code == 403
     assert client.post(url, json={"name": "Agua"}).status_code == 403
+
+
+CONSUMPTION = {
+    "amount": "1200.50",
+    "month": 12,
+    "year": 2026,
+    "issue_date": "2026-12-01",
+    "due_date": "2026-12-31",
+}
+
+
+def new_service(client, building, name="Agua"):
+    response = client.post(f"/api/buildings/{building}/services", json={"name": name})
+    assert response.status_code == 201, response.text
+    return response.json()["id"]
+
+
+def test_consumption_is_divided_by_every_unit_of_the_building(client):
+    """CA-10.2, CA-10.3"""
+    as_admin(client)
+    building = new_building(client, num_units=30)  # sin departamentos registrados
+    url = f"/api/buildings/{building}/consumptions"
+    data = {**CONSUMPTION, "service_id": new_service(client, building)}
+
+    created = client.post(url, json=data)
+    assert created.status_code == 201, created.text
+    assert created.json()["service_name"] == "Agua"
+    assert (created.json()["amount"], created.json()["amount_per_unit"]) == ("1200.50", "40.02")
+    assert (created.json()["issue_date"], created.json()["due_date"]) == ("2026-12-01", "2026-12-31")
+
+    assert client.post(url, json={**data, "month": 1, "year": 2027}).status_code == 201
+    assert [(c["month"], c["year"]) for c in client.get(url).json()] == [(1, 2027), (12, 2026)]
+    # Los consumos de un edificio no aparecen en otro.
+    other = new_building(client, name="Torre Sol")
+    assert client.get(f"/api/buildings/{other}/consumptions").json() == []
+
+
+def test_consumption_data_is_validated(client):
+    """CA-10.4, CA-10.5"""
+    as_admin(client)
+    building = new_building(client)
+    url = f"/api/buildings/{building}/consumptions"
+    data = {**CONSUMPTION, "service_id": new_service(client, building)}
+    for field in data:
+        assert client.post(url, json={k: v for k, v in data.items() if k != field}).status_code == 422
+    for changes in (
+        {"amount": "0"},
+        {"amount": "-5"},
+        {"amount": "10.555"},
+        {"amount": "100000000"},
+        {"month": 0},
+        {"month": 13},
+        {"year": 2025},
+        {"year": 2030},
+        {"issue_date": "2026-02-30"},
+        {"due_date": "2026-11-30"},  # vence antes de la emisión
+    ):
+        assert client.post(url, json={**data, **changes}).status_code == 422, changes
+    assert client.get(url).json() == []
+
+    limits = {"amount": "0.01", "month": 1, "year": 2029, "due_date": data["issue_date"]}
+    assert client.post(url, json={**data, **limits}).status_code == 201
+
+
+def test_consumption_is_not_repeated_for_a_service_and_period(client):
+    """CA-10.6"""
+    as_admin(client)
+    building = new_building(client)
+    url = f"/api/buildings/{building}/consumptions"
+    data = {**CONSUMPTION, "service_id": new_service(client, building)}
+    assert client.post(url, json=data).status_code == 201
+    assert client.post(url, json={**data, "amount": "50"}).status_code == 409
+    assert len(client.get(url).json()) == 1
+    assert client.post(url, json={**data, "service_id": new_service(client, building, "Luz")}).status_code == 201
+
+
+def test_consumption_uses_a_service_of_its_building(client):
+    """CA-10.1"""
+    as_admin(client)
+    building = new_building(client)
+    other = new_building(client, name="Torre Sol")
+    data = {**CONSUMPTION, "service_id": new_service(client, other)}
+    assert client.post(f"/api/buildings/{building}/consumptions", json=data).status_code == 404
+    assert client.post("/api/buildings/999/consumptions", json=data).status_code == 404
+    assert client.get("/api/buildings/999/consumptions").status_code == 404
+    assert client.get(f"/api/buildings/{other}/consumptions").json() == []
+
+
+def test_consumptions_are_only_for_the_admin(client):
+    """CA-10.7"""
+    as_admin(client)
+    building = new_building(client)
+    url = f"/api/buildings/{building}/consumptions"
+    data = {**CONSUMPTION, "service_id": new_service(client, building)}
+    client.post(f"/api/buildings/{building}/units", json=OWNER)
+
+    client.post("/api/auth/logout")
+    assert client.get(url).status_code == 401
+    assert client.post(url, json=data).status_code == 401
+    assert login(client, OWNER["owner_email"], OWNER["owner_password"]).status_code == 200
+    assert client.get(url).status_code == 403
+    assert client.post(url, json=data).status_code == 403

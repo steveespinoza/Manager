@@ -118,7 +118,7 @@ Las sombras no cuentan como borde visible para todos: a los campos agrégales un
 - **Datos en paneles:** un `section` por tema dentro de `.columns`, que pasa a una columna en el celular.
 - **Íconos:** `Icon`, dibujos SVG de línea propios. Van junto a un texto, salvo en los botones de abrir y cerrar el menú.
 - **Menú en celular (admin):** la barra lateral se oculta tras un botón de hamburguesa y se abre a pantalla completa, con "X" para cerrar. Los botones que solo tienen ícono llevan `aria-label`.
-- **Campos:** etiqueta visible con `Field`, hundidos, con texto de 16px (un tamaño menor hace que iOS amplíe la página al escribir).
+- **Campos:** etiqueta visible con `Field` o `SelectField`, hundidos, con texto de 16px (un tamaño menor hace que iOS amplíe la página al escribir).
 - **Badge:** color aclarado y borde de 4px. Los datos cortos, como "4 de 5 departamentos", usan además `.caps`. Los nombres de personas van tal como están escritos y en `body-md`: 12px en mayúsculas cuesta leerlos.
 - **Mensajes:** color de su estado aclarado al 15%, con texto `text`.
 - **Foco:** contorno visible de 2px en `text`, separado 2px. No lo quites: es la guía de quien usa el teclado.

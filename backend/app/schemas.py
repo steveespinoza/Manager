@@ -1,6 +1,8 @@
+from datetime import date
+from decimal import Decimal
 from typing import Annotated
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints, model_validator
 
 
 def text(max_length: int):
@@ -88,6 +90,32 @@ class ServiceOut(ServiceIn):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+
+
+class ConsumptionIn(BaseModel):
+    service_id: int
+    amount: Decimal = Field(gt=0, max_digits=10, decimal_places=2)
+    month: int = Field(ge=1, le=12)
+    year: int = Field(ge=2026, le=2029)
+    issue_date: date
+    due_date: date
+
+    @model_validator(mode="after")
+    def due_after_issue(self):
+        if self.due_date < self.issue_date:
+            raise ValueError("La fecha de vencimiento no puede ser anterior a la de emisión")
+        return self
+
+
+class ConsumptionOut(BaseModel):
+    id: int
+    service_name: str
+    amount: Decimal
+    amount_per_unit: Decimal
+    month: int
+    year: int
+    issue_date: date
+    due_date: date
 
 
 class OwnerUnit(BaseModel):
