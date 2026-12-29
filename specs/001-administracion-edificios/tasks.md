@@ -61,7 +61,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 - [x] **T08. Resumen al registrar un departamento** (CA-4.7) · depende de T07
   - Buscar al propietario por su correo antes de mostrar el resumen. Si la búsqueda falla, avisar y no continuar.
   - Listo cuando: el resumen indica si el propietario es nuevo o existente, muestra su nombre y nunca la contraseña.
-- [ ] **T09. Mostrar todos los datos del edificio** (CA-3.2) · depende de T01
+- [x] **T09. Mostrar todos los datos del edificio** (CA-3.2) · depende de T01
   - Listo cuando: el detalle muestra también banco, cuenta, CCI, titular y correo de contacto.
 - [ ] **T10. Pantalla para asignar una nueva contraseña** (CA-6.1, CA-6.2) · depende de T04
   - Agregar la acción junto a cada propietario en el detalle del edificio.

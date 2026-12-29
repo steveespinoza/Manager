@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { api, type BuildingDetail, type Owner } from '../api'
 import ConfirmDialog from '../ConfirmDialog'
 import Field from '../Field'
+import PaymentInfo from '../PaymentInfo'
 import { useLoad } from '../useLoad'
 
 export default function BuildingPage() {
@@ -19,6 +20,11 @@ export default function BuildingPage() {
       <p>
         {building.address} · {building.units_created} de {building.num_units} departamentos
       </p>
+
+      <section>
+        <h2>Instrucciones de pago</h2>
+        <PaymentInfo building={building} />
+      </section>
 
       {building.units.length > 0 && (
         <div className="scroll">
