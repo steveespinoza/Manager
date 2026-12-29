@@ -55,7 +55,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 
 - [x] **T06. Volver al login cuando vence la sesión** (CA-1.3, CA-1.5) · depende de T01
   - Listo cuando: si la API responde 401 dentro de un panel, aparece el login, y un login fallido sigue mostrando su mensaje.
-- [ ] **T07. Resumen al registrar un edificio** (CA-2.4) · depende de T01
+- [x] **T07. Resumen al registrar un edificio** (CA-2.4) · depende de T01
   - Reemplazar la confirmación del navegador por un resumen con todos los datos, reutilizable en T08.
   - Listo cuando: solo se registra al confirmar, y al volver se conserva lo escrito.
 - [ ] **T08. Resumen al registrar un departamento** (CA-4.7) · depende de T07
