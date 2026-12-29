@@ -94,6 +94,7 @@ Pagos, envío de correos, registro público, recuperación de contraseña por el
 ## Seguridad
 
 - Las contraseñas se guardan con hash (bcrypt) y tienen mínimo 8 caracteres.
+- Un login fallido tarda lo mismo exista o no el correo, para no revelar qué cuentas hay.
 - La sesión dura 8 horas, en una cookie `HttpOnly` con `SameSite=Lax`. El login y `/api/auth/me` informan cuánto le queda, y el frontend vuelve al login al vencer.
 - La API revisa el rol en cada ruta protegida. El propietario solo recibe sus departamentos.
 - Los secretos van en `backend/.env`, que está excluido en `.gitignore`.

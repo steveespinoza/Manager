@@ -226,6 +226,21 @@ def test_login_returns_the_role_and_hides_which_field_failed(client):
     assert wrong_password.json() == unknown_email.json()
 
 
+def test_failed_login_takes_the_same_time_with_or_without_account(client):
+    """CA-1.2"""
+
+    def fastest(email):
+        times = []
+        for _ in range(3):
+            start = time.perf_counter()
+            assert login(client, email, "incorrecta").status_code == 401
+            times.append(time.perf_counter() - start)
+        return min(times)
+
+    # Margen amplio: sin la comprobación del hash, la respuesta es decenas de veces más rápida.
+    assert fastest("nadie@example.com") > fastest("admin@example.com") / 2
+
+
 def test_session_expires_after_eight_hours(client):
     """CA-1.5"""
     as_admin(client)

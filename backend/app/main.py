@@ -13,6 +13,7 @@ from .database import get_db, get_engine
 from .models import ADMIN, OWNER, Building, Unit, User
 from .security import (
     COOKIE,
+    DUMMY_HASH,
     SESSION_HOURS,
     create_token,
     current_user,
@@ -61,7 +62,8 @@ def session_data(user: User, expires_in: int) -> dict:
 @app.post("/api/auth/login", response_model=schemas.SessionOut)
 def login(data: schemas.LoginIn, response: Response, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.email == data.email.lower()))
-    if user is None or not verify_password(data.password, user.password_hash):
+    valid = verify_password(data.password, user.password_hash if user else DUMMY_HASH)
+    if user is None or not valid:
         raise HTTPException(401, "Correo o contraseña incorrectos")
     response.set_cookie(
         COOKIE,
