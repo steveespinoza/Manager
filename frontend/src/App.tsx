@@ -8,6 +8,7 @@ import BuildingPanel from './pages/BuildingPanel'
 import Buildings from './pages/Buildings'
 import Login from './pages/Login'
 import MyUnits from './pages/MyUnits'
+import Services from './pages/Services'
 import UnitPage from './pages/UnitPage'
 import Units from './pages/Units'
 
@@ -67,6 +68,7 @@ export default function App() {
           <Route index element={<BuildingPanel />} />
           <Route path="unidades" element={<Units />} />
           <Route path="unidades/:unitId" element={<UnitPage />} />
+          <Route path="servicios" element={<Services />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

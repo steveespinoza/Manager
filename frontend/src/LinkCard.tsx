@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import Icon from './Icon'
 
-type Props = { to: string; icon: 'building' | 'unit'; title: string; badge: string; children: ReactNode }
+type Props = { to: string; icon: 'building' | 'unit' | 'service'; title: string; badge?: string; children: ReactNode }
 
 export default function LinkCard({ to, icon, title, badge, children }: Props) {
   return (
@@ -13,7 +13,7 @@ export default function LinkCard({ to, icon, title, badge, children }: Props) {
       <div>
         <Link to={to}>{title}</Link>
         <p>{children}</p>
-        <span className="badge caps">{badge}</span>
+        {badge && <span className="badge caps">{badge}</span>}
       </div>
       <Icon name="next" />
     </li>

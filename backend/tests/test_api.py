@@ -370,3 +370,50 @@ def test_owner_sees_payment_instructions(client):
     [building] = client.get("/api/my/buildings").json()
     expected = {k: v for k, v in BUILDING.items() if k != "num_units"}
     assert {k: building[k] for k in expected} == expected
+
+
+def test_services_belong_to_one_building(client):
+    """CA-9.1, CA-9.2, CA-9.4"""
+    as_admin(client)
+    first = f"/api/buildings/{new_building(client)}/services"
+    second = f"/api/buildings/{new_building(client, name='Torre Sol')}/services"
+
+    created = client.post(first, json={"name": "  Limpieza "})
+    assert created.status_code == 201
+    assert created.json()["name"] == "Limpieza"
+    assert client.post(first, json={"name": "Agua"}).status_code == 201
+    assert [s["name"] for s in client.get(first).json()] == ["Agua", "Limpieza"]
+    assert client.get(second).json() == []
+
+    # Repetido en el mismo edificio, sin distinguir mayúsculas; en otro sí se permite.
+    assert client.post(first, json={"name": "AGUA"}).status_code == 409
+    assert len(client.get(first).json()) == 2
+    assert client.post(second, json={"name": "Agua"}).status_code == 201
+
+
+def test_service_name_is_required_and_limited(client):
+    """CA-9.3"""
+    as_admin(client)
+    url = f"/api/buildings/{new_building(client)}/services"
+    for data in ({}, {"name": "   "}, {"name": "x" * 101}):
+        assert client.post(url, json=data).status_code == 422
+    assert client.get(url).json() == []
+    assert client.post(url, json={"name": "x" * 100}).status_code == 201
+    assert client.get("/api/buildings/999/services").status_code == 404
+    assert client.post("/api/buildings/999/services", json={"name": "Agua"}).status_code == 404
+
+
+def test_services_are_only_for_the_admin(client):
+    """CA-9.5"""
+    as_admin(client)
+    building = new_building(client)
+    url = f"/api/buildings/{building}/services"
+    assert client.post(f"/api/buildings/{building}/units", json=OWNER).status_code == 201
+
+    client.post("/api/auth/logout")
+    assert client.get(url).status_code == 401
+    assert client.post(url, json={"name": "Agua"}).status_code == 401
+
+    assert login(client, OWNER["owner_email"], OWNER["owner_password"]).status_code == 200
+    assert client.get(url).status_code == 403
+    assert client.post(url, json={"name": "Agua"}).status_code == 403

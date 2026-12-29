@@ -112,4 +112,11 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
   - Listo cuando: se comprueba en el navegador en escritorio, en ancho de celular y con teclado.
   - Resultado (2026-12-29): comprobado en el navegador con una base SQLite temporal, sin fallos.
 
+## G. Servicios
+
+- [x] **T19. Crear servicios** (CA-9.1 a CA-9.5, CA-7.2, CA-7.3) · depende de T18
+  - Tabla `services` con su migración, rutas para listar y crear, y pantalla Servicios en la barra lateral y el Panel de Control.
+  - Listo cuando: pasan las pruebas de la API, se comprueban sus criterios en el navegador y la migración está aplicada en la base real.
+  - Resultado (2026-12-29): 22 pruebas pasan en SQLite, criterios comprobados en el navegador con una base temporal y migración 0002 aplicada en Neon.
+
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.

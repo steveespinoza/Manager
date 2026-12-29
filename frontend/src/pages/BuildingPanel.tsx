@@ -26,6 +26,9 @@ export default function BuildingPanel() {
         >
           Registro de departamentos, datos de sus propietarios y contraseñas.
         </LinkCard>
+        <LinkCard to="servicios" icon="service" title="Servicios">
+          Servicios del edificio cuyo costo se repartirá entre los departamentos.
+        </LinkCard>
       </ul>
 
       {showingInfo && (
