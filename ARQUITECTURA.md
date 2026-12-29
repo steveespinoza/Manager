@@ -2,7 +2,7 @@
 
 **Estado:** plan técnico, aprobado el 2026-12-29
 
-Define **cómo** se construye lo aprobado en la [especificación 001](specs/001-administracion-edificios/spec.md). Si ambos documentos se contradicen, manda la especificación. Requisitos originales: [CONTEXTO.MD](CONTEXTO.MD).
+Define **cómo** se construye lo aprobado en la [especificación 001](specs/001-administracion-edificios/spec.md). Si ambos documentos se contradicen, manda la especificación.
 
 ## Tecnologías
 
