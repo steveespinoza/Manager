@@ -44,7 +44,7 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
 - [x] **T03. Cerrar sesiones al cambiar la contraseña** (DT-2) · depende de T02
   - Incluir `session_version` en el token y compararlo en cada petición.
   - Listo cuando: una prueba confirma que un token con una versión anterior recibe 401.
-- [ ] **T04. Asignar una nueva contraseña** (CA-6.1, CA-6.2, CA-6.3) · depende de T03
+- [x] **T04. Asignar una nueva contraseña** (CA-6.1, CA-6.2, CA-6.3) · depende de T03
   - Crear `PUT /api/owners/{id}/password`, solo para el admin y solo sobre propietarios. Agregar el `id` del propietario al detalle del edificio.
   - Listo cuando: las pruebas confirman que la nueva contraseña funciona, la anterior no, una corta se rechaza y un propietario recibe 403.
 - [ ] **T05. Completar las pruebas de la API** · depende de T02

@@ -1,10 +1,19 @@
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, EmailStr, Field, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, ConfigDict, EmailStr, Field, StringConstraints
 
 
 def text(max_length: int):
     return Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=max_length)]
+
+
+def bcrypt_limit(value: str) -> str:
+    if len(value.encode()) > 72:
+        raise ValueError("La contraseña es demasiado larga (máximo 72 bytes)")
+    return value
+
+
+NewPassword = Annotated[str, Field(min_length=8), AfterValidator(bcrypt_limit)]
 
 
 class LoginIn(BaseModel):
@@ -38,9 +47,14 @@ class BuildingOut(BuildingIn):
     units_created: int
 
 
+class PasswordIn(BaseModel):
+    password: NewPassword
+
+
 class OwnerOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
+    id: int
     full_name: str
     email: str
     phone: str
@@ -51,15 +65,8 @@ class UnitIn(BaseModel):
     owner_email: EmailStr
     # Obligatorios solo para un propietario nuevo; si el correo ya existe se ignoran.
     owner_name: text(150) | None = None
-    owner_password: str | None = Field(default=None, min_length=8)
+    owner_password: NewPassword | None = None
     owner_phone: text(30) | None = None
-
-    @field_validator("owner_password")
-    @classmethod
-    def bcrypt_limit(cls, value):
-        if value and len(value.encode()) > 72:
-            raise ValueError("La contraseña es demasiado larga (máximo 72 bytes)")
-        return value
 
 
 class UnitOut(BaseModel):

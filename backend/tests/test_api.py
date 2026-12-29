@@ -5,7 +5,7 @@ import pytest
 from alembic import command
 from alembic.config import Config
 from fastapi.testclient import TestClient
-from sqlalchemy import update
+from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
 # Por defecto usa SQLite. Para probar contra PostgreSQL, define TEST_DATABASE_URL
@@ -139,3 +139,67 @@ def test_new_session_version_closes_only_that_users_sessions(client):
     client.cookies.clear()
     assert login(client, "ana@example.com", "propietario-123").status_code == 200
     assert client.get("/api/my/buildings").status_code == 200
+
+
+def owner_id(client, building_id, email="ana@example.com"):
+    units = client.get(f"/api/buildings/{building_id}").json()["units"]
+    return next(u["owner"]["id"] for u in units if u["owner"]["email"] == email)
+
+
+def test_admin_sets_new_owner_password(client):
+    """CA-6.1, DT-2"""
+    as_admin(client)
+    building = new_building(client)
+    client.post(f"/api/buildings/{building}/units", json=OWNER)
+    url = f"/api/owners/{owner_id(client, building)}/password"
+
+    login(client, "ana@example.com", "propietario-123")
+    old_session = client.cookies["session"]
+
+    as_admin(client)
+    assert client.put(url, json={"password": "nueva-clave-456"}).status_code == 204
+    assert client.get("/api/buildings").status_code == 200  # la sesión del admin sigue abierta
+
+    client.cookies.clear()
+    client.cookies.set("session", old_session)
+    assert client.get("/api/my/buildings").status_code == 401
+
+    client.cookies.clear()
+    assert login(client, "ana@example.com", "propietario-123").status_code == 401
+    assert login(client, "ana@example.com", "nueva-clave-456").status_code == 200
+
+
+def test_invalid_new_password_keeps_the_previous_one(client):
+    """CA-6.2"""
+    as_admin(client)
+    building = new_building(client)
+    client.post(f"/api/buildings/{building}/units", json=OWNER)
+    url = f"/api/owners/{owner_id(client, building)}/password"
+
+    for body in ({"password": "1234567"}, {"password": "x" * 73}, {}):
+        assert client.put(url, json=body).status_code == 422
+    assert login(client, "ana@example.com", "propietario-123").status_code == 200
+
+    as_admin(client)
+    assert client.put(url, json={"password": "12345678"}).status_code == 204
+
+
+def test_only_admin_sets_passwords_and_only_for_owners(client):
+    """CA-6.3"""
+    as_admin(client)
+    building = new_building(client)
+    client.post(f"/api/buildings/{building}/units", json=OWNER)
+    url = f"/api/owners/{owner_id(client, building)}/password"
+    body = {"password": "nueva-clave-456"}
+
+    with Session(get_engine()) as db:
+        admin_id = db.scalar(select(User.id).where(User.email == "admin@example.com"))
+    assert client.put(f"/api/owners/{admin_id}/password", json=body).status_code == 404
+    assert client.put("/api/owners/9999/password", json=body).status_code == 404
+    as_admin(client)  # la contraseña del admin no cambió
+
+    login(client, "ana@example.com", "propietario-123")
+    assert client.put(url, json=body).status_code == 403
+    client.cookies.clear()
+    assert client.put(url, json=body).status_code == 401
+    assert login(client, "ana@example.com", "propietario-123").status_code == 200

@@ -13,7 +13,7 @@ export type Building = {
   contact_email: string
 }
 
-export type Owner = { full_name: string; email: string; phone: string }
+export type Owner = { id: number; full_name: string; email: string; phone: string }
 export type Unit = { id: number; number: string; owner: Owner }
 export type BuildingDetail = Building & { units: Unit[] }
 export type OwnerBuilding = Omit<Building, 'id' | 'num_units' | 'units_created'> & {
