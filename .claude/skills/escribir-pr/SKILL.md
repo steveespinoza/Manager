@@ -11,10 +11,8 @@ Quien revisa debe entender qué cambia, por qué y cómo se comprobó sin tener 
 
 Las puso el usuario y no tienen excepciones, ni siquiera para cambios pequeños o urgentes:
 
-1. **Nunca abrir un PR hacia `main`.** Tampoco hacer commit ni push directo a `main`. Los PR van hacia `develop`. Pasar `develop` a `main` lo hace el usuario.
+1. **Todo cambio entra a `main` por PR, desde su propia rama.** `main` es la rama principal y la única permanente. No hagas commit ni push directo a `main`; fusionar el PR le toca al usuario.
 2. **Nunca usar ramas con el prefijo `claude`** (`claude/...`, `claude-...`). Si la herramienta creó una así, renómbrala antes de subirla: `git branch -m <tipo/tarea-descripcion>`.
-
-Si no existe `develop`, no uses `main` en su lugar: pregunta si la creas.
 
 ## 1. Comprobar que se puede
 
@@ -30,7 +28,7 @@ Haz commit, push o abre el PR solo si el usuario lo pidió. Pedir el texto de un
 
 ## 2. Revisar el cambio
 
-Lee los cambios completos contra `develop` (`git diff develop...HEAD`), no solo el último commit. Comprueba que:
+Lee los cambios completos contra `main` (`git diff origin/main...HEAD`), no solo el último commit. Comprueba que:
 
 - Corresponda a una sola tarea de `tasks.md`. Si mezcla varias, propón dividirlo: los PR pequeños se revisan mejor.
 - No incluya `.env`, contraseñas, cadenas de conexión, bases `.db` ni datos reales. Si un secreto ya entró en un commit, detente y avisa: hay que cambiarlo, porque borrarlo después no lo quita del historial.
@@ -41,7 +39,7 @@ Después ejecuta las pruebas según la skill `escribir-tests`. En el PR solo se 
 
 ## 3. Rama y commits
 
-No trabajes sobre `main` ni sobre `develop`: crea una rama desde `develop`.
+No trabajes sobre `main`. Crea una rama por tarea desde `main` actualizada: `git fetch` y `git switch -c <rama> origin/main --no-track`.
 
 - **Rama:** `tipo/tarea-descripcion`, por ejemplo `feat/t04-nueva-contrasena`.
 - **Commit:** `tipo: qué hace`, en español, en presente y con menos de 72 caracteres. Si el motivo no es evidente, explícalo en el cuerpo.
@@ -104,12 +102,12 @@ Los números del ejemplo son ficticios: pon siempre los de tu propia ejecución.
 Escribe la descripción en un archivo temporal fuera del repositorio y úsalo, para que se conserven tildes y saltos de línea:
 
 ```bash
-git branch --show-current   # ni main, ni develop, ni claude...
+git branch --show-current   # ni main ni claude...
 git push -u origin <rama>
-gh pr create --base develop --title "<título>" --body-file <archivo>
+gh pr create --base main --title "<título>" --body-file <archivo>
 ```
 
-Indica siempre `--base develop`: sin esa opción, `gh` usa la rama predeterminada del repositorio, que suele ser `main`. Comprueba el destino con `gh pr view --json baseRefName,headRefName`.
+Comprueba el destino con `gh pr view --json baseRefName,headRefName`.
 
 Si aún falta algo, ábrelo con `--draft`. Al terminar, entrega el enlace e indica lo que quedó pendiente. No lo fusiones: esa decisión es del usuario.
 
