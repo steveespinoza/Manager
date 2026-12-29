@@ -122,5 +122,9 @@ Se leyó el código existente y se comparó con la especificación. Se decidió 
   - Tabla `consumptions` con su migración, rutas para listar y registrar, y pantalla Registrar consumo con el formulario y los consumos registrados.
   - Listo cuando: pasan las pruebas de la API, se comprueban sus criterios en el navegador y la migración está aplicada en la base real.
   - Resultado (2026-12-29): 27 pruebas pasan en SQLite, criterios comprobados en el navegador con una base temporal y migración 0003 aplicada en Neon.
+- [x] **T21. Reporte de gastos** (CA-11.1 a CA-11.3, CA-10.2, CA-7.2, CA-7.3) · depende de T20
+  - Pantalla con un desplegable por mes, que agrupa en el navegador los consumos que ya entrega la API. La lista sale de Registrar consumo.
+  - Listo cuando: se comprueban sus criterios en el navegador, también en ancho de celular y con teclado.
+  - Resultado (2026-12-29): criterios comprobados en el navegador con una base temporal, en escritorio, en 375 px y con teclado; las 27 pruebas de la API siguen pasando en SQLite.
 
 Las pruebas automáticas borran sus tablas, así que nunca deben apuntar a la base de Neon del sistema.

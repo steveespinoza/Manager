@@ -1,6 +1,6 @@
 # Especificación 001: Administración de edificios
 
-**Estado:** aprobada el 2026-12-29. HU-7 a HU-10 se agregaron y aprobaron el mismo día
+**Estado:** aprobada el 2026-12-29. HU-7 a HU-11 se agregaron y aprobaron el mismo día
 
 Este documento define **qué** debe hacer el sistema. El **cómo** (tecnologías, tablas, API) está en [ARQUITECTURA.md](../../ARQUITECTURA.md).
 
@@ -69,8 +69,8 @@ Como admin, quiero asignar una nueva contraseña a un propietario que olvidó la
 Como admin, quiero una barra lateral y un panel por edificio para ver solo lo relacionado con el que elegí.
 
 - **CA-7.1** Dado que ingresé como admin, cuando veo la lista de edificios, entonces la barra lateral muestra solo "Edificios".
-- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra el botón "Información" y las opciones "Unidades", "Servicios" y "Registrar consumo". Cuando pulso "Información", entonces veo en una ventana los datos del edificio y sus instrucciones de pago.
-- **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control", "Unidades", "Servicios" y "Registrar consumo", y todo lo que veo es de ese edificio.
+- **CA-7.2** Cuando elijo un edificio, entonces entro a su Panel de Control, que muestra el botón "Información" y las opciones "Unidades", "Servicios", "Registrar consumo" y "Reporte de gastos". Cuando pulso "Información", entonces veo en una ventana los datos del edificio y sus instrucciones de pago.
+- **CA-7.3** Dado que estoy dentro de un edificio, entonces la barra lateral muestra también su nombre, "Panel de Control", "Unidades", "Servicios", "Registrar consumo" y "Reporte de gastos", y todo lo que veo es de ese edificio.
 
 ### HU-8: Consultar las unidades de un edificio
 Como admin, quiero encontrar una unidad y ver toda su información para atender a su propietario.
@@ -93,12 +93,19 @@ Como admin, quiero crear los servicios de un edificio para después repartir su 
 Como admin, quiero registrar cuánto costó un servicio en un mes para saber cuánto le toca a cada departamento.
 
 - **CA-10.1** Cuando abro Registrar consumo, entonces elijo entre los servicios de ese edificio, y el mes y el año actuales vienen seleccionados. Si no hay servicios, se me indica que cree uno.
-- **CA-10.2** Dado el formulario válido, cuando guardo, entonces veo un resumen y solo se registra si confirmo. Luego aparece en la lista de consumos registrados.
+- **CA-10.2** Dado el formulario válido, cuando guardo, entonces veo un resumen y solo se registra si confirmo. Luego aparece en el reporte de gastos (HU-11).
 - **CA-10.3** Dado un monto, entonces veo cuánto le toca a cada departamento: el monto dividido entre el total de departamentos del edificio.
 - **CA-10.4** Dado un campo vacío, un monto que no es mayor que cero o tiene más de 2 decimales, o un año fuera de 2026 a 2029, cuando guardo, entonces no se registra.
 - **CA-10.5** Dada una fecha de vencimiento anterior a la de emisión, cuando guardo, entonces no se registra.
 - **CA-10.6** Dado un servicio que ya tiene un consumo en ese mes y año, cuando guardo, entonces se rechaza.
 - **CA-10.7** Dado que soy propietario, cuando intento ver o registrar consumos, entonces se me niega.
+
+### HU-11: Ver el reporte de gastos
+Como admin, quiero ver los consumos registrados en cada mes para saber en qué se gastó.
+
+- **CA-11.1** Cuando abro Reporte de gastos, entonces veo un desplegable por cada mes de facturación con consumos en ese edificio, del más reciente al más antiguo, con el total del mes. Los meses sin consumos no aparecen.
+- **CA-11.2** Cuando pulso un mes, entonces veo cada servicio registrado con sus fechas de emisión y vencimiento, su monto y lo que le toca a cada departamento.
+- **CA-11.3** Dado un edificio sin consumos, entonces veo un mensaje que lo indica.
 
 ## 4. Datos
 

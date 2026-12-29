@@ -7,6 +7,7 @@ import BuildingLayout from './pages/BuildingLayout'
 import BuildingPanel from './pages/BuildingPanel'
 import Buildings from './pages/Buildings'
 import Consumptions from './pages/Consumptions'
+import ExpenseReport from './pages/ExpenseReport'
 import Login from './pages/Login'
 import MyUnits from './pages/MyUnits'
 import Services from './pages/Services'
@@ -71,6 +72,7 @@ export default function App() {
           <Route path="unidades/:unitId" element={<UnitPage />} />
           <Route path="servicios" element={<Services />} />
           <Route path="consumos" element={<Consumptions />} />
+          <Route path="reporte" element={<ExpenseReport />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
