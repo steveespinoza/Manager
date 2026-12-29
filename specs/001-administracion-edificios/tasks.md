@@ -1,12 +1,12 @@
 # Tareas 001: Administración de edificios
 
-**Estado:** borrador, pendiente de aprobación
+**Estado:** aprobadas el 2026-12-29
 
 Pasos para cumplir la [especificación](spec.md) según el [plan técnico](../../ARQUITECTURA.md).
 
 ## Punto de partida
 
-Se leyó el código existente y se comparó con la especificación. Aún no se ha ejecutado. La propuesta es **conservarlo y completarlo**, porque la estructura coincide con el plan.
+Se leyó el código existente y se comparó con la especificación. Se decidió **conservarlo y completarlo**, porque la estructura coincide con el plan. Esta tabla describe la situación antes de empezar las tareas.
 
 | Criterios | En el código | Qué falta |
 |---|---|---|
@@ -30,12 +30,14 @@ Se leyó el código existente y se comparó con la especificación. Aún no se h
 
 ## A. Base
 
-- [ ] **T01. Comprobar el punto de partida**
+- [x] **T01. Comprobar el punto de partida**
   - Ejecutar las pruebas del backend y compilar el frontend, sin cambiar nada.
   - Listo cuando: se conoce el resultado y cualquier fallo queda anotado aquí.
-- [ ] **T02. Pasar a migraciones con Alembic** (DT-3) · depende de T01
+  - Resultado (2026-12-29): 4 pruebas pasan y el frontend compila. Sin fallos.
+- [x] **T02. Pasar a migraciones con Alembic** (DT-3) · depende de T01
   - Crear la migración inicial con las tres tablas, sus restricciones únicas y `session_version`. Quitar `create_all` del arranque.
   - Listo cuando: una base vacía queda completa solo con las migraciones, y las pruebas pasan.
+  - Resultado (2026-12-29): comprobado en SQLite. En PostgreSQL se comprueba en la T12.
 
 ## B. Backend
 
