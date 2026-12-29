@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
+import PageHeader from '../PageHeader'
 import PasswordDialog from '../PasswordDialog'
 import { useBuilding } from './BuildingLayout'
 
@@ -15,40 +16,42 @@ export default function UnitPage() {
       <Link to={`/edificios/${building.id}/unidades`}>← Unidades</Link>
       {unit ? (
         <>
-          <h1>Unidad {unit.number}</h1>
-          <section>
-            <h2>Departamento</h2>
-            <dl>
-              <dt>Unidad</dt>
-              <dd>{unit.number}</dd>
-              <dt>Edificio</dt>
-              <dd>{building.name}</dd>
-              <dt>Dirección</dt>
-              <dd>{building.address}</dd>
-            </dl>
-          </section>
-          <section>
-            <h2>Propietario</h2>
-            <dl>
-              <dt>Nombre</dt>
-              <dd>{unit.owner.full_name}</dd>
-              <dt>Correo</dt>
-              <dd>{unit.owner.email}</dd>
-              <dt>Celular</dt>
-              <dd>{unit.owner.phone}</dd>
-            </dl>
-            <p role="status" className={message && 'note'}>
-              {message}
-            </p>
-            <button
-              onClick={() => {
-                setMessage('')
-                setChanging(true)
-              }}
-            >
-              Nueva contraseña
-            </button>
-          </section>
+          <PageHeader title={`Unidad ${unit.number}`} />
+          <div className="columns">
+            <section>
+              <h2>Departamento</h2>
+              <dl>
+                <dt>Unidad</dt>
+                <dd>{unit.number}</dd>
+                <dt>Edificio</dt>
+                <dd>{building.name}</dd>
+                <dt>Dirección</dt>
+                <dd>{building.address}</dd>
+              </dl>
+            </section>
+            <section>
+              <h2>Propietario</h2>
+              <dl>
+                <dt>Nombre</dt>
+                <dd>{unit.owner.full_name}</dd>
+                <dt>Correo</dt>
+                <dd>{unit.owner.email}</dd>
+                <dt>Celular</dt>
+                <dd>{unit.owner.phone}</dd>
+              </dl>
+              <p role="status" className={message && 'note success'}>
+                {message}
+              </p>
+              <button
+                onClick={() => {
+                  setMessage('')
+                  setChanging(true)
+                }}
+              >
+                Nueva contraseña
+              </button>
+            </section>
+          </div>
 
           {changing && (
             <PasswordDialog

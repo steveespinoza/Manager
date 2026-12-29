@@ -35,7 +35,7 @@ export default function PasswordDialog({ owner, onSaved, onClose }: Props) {
           minLength={8}
           autoComplete="new-password"
         />
-        <p className="note">
+        <p className="note warning">
           La contraseña anterior dejará de funcionar y se cerrarán sus sesiones abiertas. El sistema no envía correos:
           comunícale tú la nueva.
         </p>

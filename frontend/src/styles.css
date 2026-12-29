@@ -1,49 +1,145 @@
+/* Diseño «Claymorphism»: los valores salen de .claude/skills/diseno-visual/SKILL.md */
+:root {
+  --color-primary: #3B82F6;
+  --color-success: #16A34A;
+  --color-warning: #D97706;
+  --color-danger: #DC2626;
+  --color-surface: #FFFFFF;
+  --color-text: #1C398E;
+  --color-page: color-mix(in srgb, var(--color-primary) 15%, var(--color-surface));
+  --color-accent: color-mix(in srgb, var(--color-primary) 25%, var(--color-surface));
+  --color-line: color-mix(in srgb, var(--color-text) 25%, var(--color-surface));
+  --font-body: "Montserrat", system-ui, sans-serif;
+  --font-display: "Poppins", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --radius-sm: 4px;
+  --radius-md: 8px;
+  /* La luz viene de arriba: sombra exterior que levanta y dos interiores que abultan. */
+  --clay-shade: color-mix(in srgb, var(--color-text) 25%, transparent);
+  --clay-raised: 0 8px 16px var(--clay-shade), inset 0 -4px 8px var(--clay-shade), inset 0 4px 8px rgb(255 255 255 / .6);
+  --clay-pressed: inset 0 4px 8px var(--clay-shade);
+}
+
+/* Base */
 * { box-sizing: border-box; }
-body { margin: 0; font-family: system-ui, sans-serif; background: #f4f5f7; color: #1f2933; }
-header { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; padding: 12px 20px; background: #1f3a5f; color: #fff; }
-header a { color: #fff; font-weight: 600; text-decoration: none; }
-header button { margin-left: 12px; }
-main { max-width: 760px; margin: 0 auto; padding: 20px; }
-main.login { max-width: 380px; padding-top: 12vh; }
-form, section, .cards li { background: #fff; border: 1px solid #dde1e7; border-radius: 8px; padding: 16px; margin: 16px 0; }
+body { margin: 0; font: 400 1rem/1.5 var(--font-body); background: var(--color-page); color: var(--color-text); }
+#root { display: flex; flex-direction: column; min-height: 100vh; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 700; line-height: 1.2; }
+h1 { margin: 0 0 16px; font-size: 3rem; }
+h2 { margin: 24px 0 16px; font-size: 2rem; }
+h3 { margin: 16px 0 12px; font-size: 1.25rem; }
+a { color: inherit; text-underline-offset: 4px; }
+strong { font-weight: 600; }
+:focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+
+/* Estructura */
+header { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin: 16px 16px 0; padding: 12px 24px; background: var(--color-accent); border-radius: var(--radius-md); box-shadow: var(--clay-raised); }
+header a { font: 700 1.25rem/1.2 var(--font-display); text-decoration: none; }
+header span { display: flex; align-items: center; gap: 12px; }
+main { width: 100%; max-width: 860px; margin: 0 auto; padding: 32px 24px; }
+main > a { display: inline-block; margin-bottom: 12px; }
+main.login { flex: 1; display: grid; place-items: center; max-width: none; }
+main.login form { width: min(400px, 100%); padding: 32px; }
+main.login h1 { font-size: 2rem; }
+.layout { flex: 1; display: flex; align-items: flex-start; }
+.layout main { flex: 1; min-width: 0; max-width: 1200px; }
+.heading { display: flex; flex-wrap: wrap; gap: 8px 16px; justify-content: space-between; align-items: center; margin-bottom: 24px; padding-bottom: 16px; border-bottom: 1px solid var(--color-line); }
+.heading h1 { margin: 0; }
+.date { margin: 4px 0 0; }
+.date::first-letter { text-transform: uppercase; }
+.actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 12px; }
+
+/* Piezas en relieve */
+form, section, .cards li, .sidebar, .units { background: var(--color-surface); border-radius: var(--radius-md); box-shadow: var(--clay-raised); }
+form, section, .cards li { padding: 24px; margin: 24px 0; }
 form h1, form h2, section h2 { margin-top: 0; }
-fieldset { border: 0; padding: 0; margin: 0 0 12px; }
-legend { font-weight: 600; margin-bottom: 8px; }
-label { display: block; margin-bottom: 12px; font-size: 14px; }
-input { display: block; width: 100%; margin-top: 4px; padding: 9px; font: inherit; border: 1px solid #c3cad4; border-radius: 6px; }
-button, .button { padding: 9px 16px; font: inherit; border: 0; border-radius: 6px; background: #2563eb; color: #fff; cursor: pointer; }
-.button { text-decoration: none; }
-.secondary { background: #e5e9f0; color: #1f2933; }
-button:disabled { opacity: .6; }
-.cards { list-style: none; padding: 0; }
-.cards a { font-weight: 600; }
-dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
-dt { font-weight: 600; }
-dd { margin: 0; overflow-wrap: anywhere; }
-.error { color: #b91c1c; }
-dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); border: 0; border-radius: 8px; padding: 20px; color: inherit; }
-dialog::backdrop { background: rgb(15 23 42 / .5); }
-dialog h2 { margin-top: 0; }
-dialog form { border: 0; padding: 0; margin: 0; }
-dialog dl > div { display: contents; }
-.heading { display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
-.actions { display: flex; justify-content: flex-end; gap: 8px; }
-.note { background: #eef6ff; padding: 10px; border-radius: 6px; }
-.layout { display: flex; min-height: calc(100vh - 64px); }
-.layout main { flex: 1; min-width: 0; }
-.sidebar { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; padding: 20px 12px; background: #fff; border-right: 1px solid #dde1e7; }
-.sidebar strong { margin-top: 16px; padding: 0 12px 4px; font-size: 14px; overflow-wrap: anywhere; }
-.sidebar a { padding: 9px 12px; border-radius: 6px; color: inherit; text-decoration: none; }
-.sidebar a:hover { background: #f4f5f7; }
-.sidebar a.active { background: #e0eaff; color: #1d4ed8; font-weight: 600; }
-.units { list-style: none; padding: 0; margin: 0; background: #fff; border: 1px solid #dde1e7; border-radius: 8px; }
-.units li { display: flex; align-items: center; gap: 12px; padding: 10px 16px; }
-.units li + li { border-top: 1px solid #eef0f3; }
+
+/* Barra lateral: ocupa el alto de la ventana y acompaña al desplazarse. */
+.sidebar { position: sticky; top: 16px; width: 260px; height: calc(100vh - 32px); flex-shrink: 0; display: flex; flex-direction: column; gap: 24px; margin: 16px 0 16px 16px; padding: 24px 16px; overflow-y: auto; }
+.sidebar strong, .sidebar .caps { display: block; overflow-wrap: anywhere; }
+.topbar, .sidebar-top button { display: none; }
+.sidebar-top { display: flex; justify-content: space-between; align-items: center; }
+.brand { font: 700 2rem/1.2 var(--font-display); text-decoration: none; }
+.account { display: flex; align-items: center; gap: 12px; }
+.account div { min-width: 0; }
+.avatar { flex-shrink: 0; display: grid; place-items: center; width: 40px; height: 40px; font-weight: 600; color: var(--color-surface); background: var(--color-text); border-radius: var(--radius-md); }
+.current { padding: 24px 0; border: solid var(--color-line); border-width: 1px 0; }
+.current .caps { margin-top: 16px; }
+.sidebar nav { display: flex; flex-direction: column; gap: 4px; }
+.sidebar nav a { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-radius: var(--radius-md); text-decoration: none; }
+.sidebar nav a:hover { background: var(--color-page); }
+.sidebar nav a.active { background: var(--color-accent); box-shadow: var(--clay-pressed); font-weight: 600; }
+.sidebar > button { margin-top: auto; }
+
+/* Listas y datos */
+.icon { width: 24px; height: 24px; flex-shrink: 0; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.cards, .units { list-style: none; padding: 0; }
+.cards, .columns { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(400px, 100%), 1fr)); gap: 24px; margin: 24px 0; }
+.columns section { margin: 0; }
+.cards li { position: relative; display: flex; align-items: center; gap: 16px; margin: 0; }
+.cards li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.cards a { font: 700 1.25rem/1.5 var(--font-display); text-decoration: none; }
+/* El enlace cubre toda la tarjeta para que se pueda pulsar en cualquier parte. */
+.cards a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-md); }
+.cards a:focus-visible { outline: none; }
+.cards a:focus-visible::after { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.cards p { margin: 4px 0 12px; }
+.tile { flex-shrink: 0; display: grid; place-items: center; width: 56px; height: 56px; background: var(--color-accent); border-radius: var(--radius-md); }
+.cards li:hover .tile { color: var(--color-surface); background: var(--color-text); }
+.units { margin: 0; }
+.units li { display: flex; align-items: center; gap: 12px; padding: 12px 24px; }
+.units li + li { border-top: 1px solid var(--color-line); }
 .units strong { min-width: 56px; overflow-wrap: anywhere; }
 .units .button { margin-left: auto; }
-.badge { padding: 4px 10px; border-radius: 999px; background: #e0eaff; color: #1e40af; font-size: 14px; overflow-wrap: anywhere; }
+.badge { display: inline-block; padding: 4px 12px; background: var(--color-accent); border-radius: var(--radius-sm); overflow-wrap: anywhere; }
+dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 24px; align-items: baseline; margin: 16px 0; }
+dt, legend, .caps { font: 600 .75rem/1.5 var(--font-mono); text-transform: uppercase; }
+dd { margin: 0; overflow-wrap: anywhere; }
+
+/* Formularios y botones */
+fieldset { border: 0; padding: 0; margin: 0 0 24px; }
+legend { padding: 0; margin-bottom: 12px; }
+label { display: block; margin-bottom: 16px; font-weight: 600; }
+input { display: block; width: 100%; margin-top: 4px; padding: 12px; font: 400 1rem/1.5 var(--font-body); color: inherit; background: var(--color-surface); border: 1px solid var(--color-text); border-radius: var(--radius-md); box-shadow: var(--clay-pressed); }
+/* El borde transparente se vuelve visible en el modo de alto contraste, que quita las sombras. */
+button, .button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 8px 16px; font: 600 1rem/1.5 var(--font-body); color: var(--color-surface); background: var(--color-text); border: 1px solid transparent; border-radius: var(--radius-md); box-shadow: var(--clay-raised); text-decoration: none; cursor: pointer; }
+.secondary { color: var(--color-text); background: var(--color-surface); }
+button:hover, .button:hover { background: color-mix(in srgb, var(--color-text) 85%, var(--color-surface)); }
+.secondary:hover { background: var(--color-page); }
+button:active, .button:active { box-shadow: var(--clay-pressed); transform: translateY(4px); }
+button:disabled { opacity: .6; cursor: default; box-shadow: none; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  button, .button { transition: transform .1s, box-shadow .1s; }
+}
+
+/* Mensajes */
+.note, .error { --tone: var(--color-primary); padding: 12px 16px; background: color-mix(in srgb, var(--tone) 15%, var(--color-surface)); border-left: 4px solid var(--tone); border-radius: var(--radius-sm); }
+.note.success { --tone: var(--color-success); }
+.note.warning { --tone: var(--color-warning); }
+.error { --tone: var(--color-danger); font-weight: 600; }
+
+/* Modales */
+dialog { width: min(560px, calc(100vw - 32px)); max-height: calc(100vh - 32px); padding: 24px; color: inherit; background: var(--color-surface); border: 1px solid transparent; border-radius: var(--radius-md); box-shadow: var(--clay-raised); }
+dialog::backdrop { background: color-mix(in srgb, var(--color-text) 40%, transparent); }
+dialog h2 { margin-top: 0; }
+dialog form { padding: 0; margin: 0; box-shadow: none; }
+dialog dl > div { display: contents; }
+
 @media (max-width: 700px) {
+  h1 { font-size: 2rem; }
+  h2 { font-size: 1.5rem; }
+  main { padding: 24px 16px; }
+  header { padding: 12px 16px; }
+  form, section, .cards li { padding: 16px; }
   .layout { display: block; }
-  .sidebar { width: auto; flex-flow: row wrap; padding: 8px 12px; border-right: 0; border-bottom: 1px solid #dde1e7; }
-  .sidebar strong { width: 100%; margin-top: 4px; }
+  .topbar { display: flex; }
+  .sidebar-top button { display: inline-flex; }
+  /* La barra lateral se oculta y, al abrirla, ocupa toda la pantalla. */
+  .sidebar { display: none; position: fixed; inset: 0; z-index: 1; width: auto; height: auto; margin: 0; padding: 24px 16px; border-radius: 0; overscroll-behavior: contain; }
+  .menu-open .sidebar { display: flex; }
+  /* Sin esto, el teclado llegaría a lo que quedó detrás del menú. */
+  .menu-open .topbar, .menu-open main { visibility: hidden; }
+  .units li { padding: 12px 16px; }
+  dl, dialog dl > div { display: block; }
+  dd { margin-bottom: 12px; }
 }

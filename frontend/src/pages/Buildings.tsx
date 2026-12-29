@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
 import { api, type Building } from '../api'
 import ConfirmDialog from '../ConfirmDialog'
 import Field from '../Field'
+import LinkCard from '../LinkCard'
 import Modal from '../Modal'
+import PageHeader from '../PageHeader'
 import { useLoad } from '../useLoad'
 
 const LABELS = {
@@ -52,28 +53,29 @@ export default function Buildings() {
 
   return (
     <>
-      <div className="heading">
-        <h1>Edificios</h1>
+      <PageHeader title="Panel de Edificios">
         <button
           onClick={() => {
             setFormError('')
             setAdding(true)
           }}
         >
-          Registrar edificio
+          + Registrar edificio
         </button>
-      </div>
+      </PageHeader>
       {error && <p className="error">{error}</p>}
       {buildings?.length === 0 && <p>Todavía no hay edificios registrados.</p>}
       <ul className="cards">
         {buildings?.map((b) => (
-          <li key={b.id}>
-            <Link to={`/edificios/${b.id}`}>{b.name}</Link>
-            <div>{b.address}</div>
-            <small>
-              {b.units_created} de {b.num_units} departamentos
-            </small>
-          </li>
+          <LinkCard
+            key={b.id}
+            to={`/edificios/${b.id}`}
+            icon="building"
+            title={b.name}
+            badge={`${b.units_created} de ${b.num_units} departamentos`}
+          >
+            {b.address}
+          </LinkCard>
         ))}
       </ul>
 

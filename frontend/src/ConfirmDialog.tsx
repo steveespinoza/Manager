@@ -19,7 +19,7 @@ export default function ConfirmDialog({ title, items, saving, onConfirm, onBack 
           </div>
         ))}
       </dl>
-      <p className="note">Revisa los datos: por ahora no se podrán editar ni eliminar.</p>
+      <p className="note warning">Revisa los datos: por ahora no se podrán editar ni eliminar.</p>
       <div className="actions">
         <button className="secondary" onClick={onBack} disabled={saving}>
           Volver
