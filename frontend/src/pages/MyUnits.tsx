@@ -1,4 +1,5 @@
 import { type OwnerBuilding } from '../api'
+import PaymentInfo from '../PaymentInfo'
 import { useLoad } from '../useLoad'
 
 export default function MyUnits() {
@@ -17,18 +18,7 @@ export default function MyUnits() {
             <strong>Unidades:</strong> {b.units.map((u) => u.number).join(', ')}
           </p>
           <h3>Instrucciones de pago</h3>
-          <dl>
-            <dt>Banco</dt>
-            <dd>{b.bank}</dd>
-            <dt>N° de cuenta</dt>
-            <dd>{b.account_number}</dd>
-            <dt>CCI</dt>
-            <dd>{b.cci}</dd>
-            <dt>Titular</dt>
-            <dd>{b.account_holder}</dd>
-            <dt>Correo de contacto</dt>
-            <dd>{b.contact_email}</dd>
-          </dl>
+          <PaymentInfo building={b} />
         </section>
       ))}
     </>
