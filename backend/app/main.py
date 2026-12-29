@@ -60,7 +60,7 @@ def login(data: schemas.LoginIn, response: Response, db: Session = Depends(get_d
         raise HTTPException(401, "Correo o contraseña incorrectos")
     response.set_cookie(
         COOKIE,
-        create_token(user.id),
+        create_token(user),
         max_age=SESSION_HOURS * 3600,
         httponly=True,
         samesite="lax",
